@@ -1,0 +1,218 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h1><i class="fas fa-capsules"></i> Liste des produits</h1>
+
+<div class="card mt-4">
+
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h3 class="card-title m-0">Produits enregistrés</h3>
+            <div>
+                <button id="resetFilter" class="btn btn-secondary btn-sm mr-2">
+                    <i class="fas fa-undo"></i> Réinitialiser
+                </button>
+                <button id="exportExcel" class="btn btn-success btn-sm mr-1">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </button>
+                <button id="exportPDF" class="btn btn-danger btn-sm">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zone de filtres -->
+    <div class="p-3 border-bottom">
+        <div class="row">
+            <!-- Filtre Catégorie -->
+            <div class="col-md-3">
+                <label><strong>Catégorie :</strong></label>
+                <select id="filterCategorie" class="form-control">
+                    <option value="">Toutes</option>
+                    {% for c in categories %}
+                    <option value="{{ c }}">{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Filtre Forme -->
+            <div class="col-md-3">
+                <label><strong>Forme :</strong></label>
+                <select id="filterForme" class="form-control">
+                    <option value="">Toutes</option>
+                    {% for f in medicaments | map(attribute='forme') | unique %}
+                    {% if f %}
+                    <option value="{{ f }}">{{ f }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Filtre Stock -->
+            <div class="col-md-3">
+                <label><strong>Stock :</strong></label>
+                <select id="filterStock" class="form-control">
+                    <option value="">Tous</option>
+                    <option value="faible">Stock faible</option>
+                    <option value="ok">Stock normal</option>
+                </select>
+            </div>
+
+            <!-- Filtre expiration -->
+            <div class="col-md-3">
+                <label><strong>Expiration avant (jours) :</strong></label>
+                <input type="number" id="filterExp" class="form-control" placeholder="Ex: 30">
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body table-responsive">
+        <table id="produitsTable" class="table table-striped table-hover text-center">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Dosage</th>
+                    <th>Forme</th>
+                    <th>Catégorie</th>
+                    <th>Quantité</th>
+                    <th>Seuil</th>
+                    <th>Expiration</th>
+                    <th>Prix (Ar)</th>
+                    <th>Fournisseur</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for m in medicaments %}
+                <tr>
+                    <td>{{ m.nom }}</td>
+                    <td>{{ m.dosage }}</td>
+                    <td>{{ m.forme }}</td>
+                    <td><span class="badge badge-info">{{ m.categorie }}</span></td>
+                    <td>
+                        {% if m.quantite <= m.seuil %}
+                            <span class="badge badge-danger">{{ m.quantite }}</span>
+                        {% else %}
+                            {{ m.quantite }}
+                        {% endif %}
+                    </td>
+                    <td>{{ m.seuil }}</td>
+                    <td>{{ m.date_expiration }}</td>
+                    <td>{{ "{:,.0f}".format(m.prix) }}</td>
+                    <td>{{ m.fournisseur_nom or "—" }}</td>
+                    <td>
+                        <a href="/mouvement/{{ m.id }}" class="btn btn-sm btn-secondary" title="Mouvement de stock">
+                            <i class="fas fa-exchange-alt"></i>
+                        </a>
+                        <a href="/modifier/{{ m.id }}" class="btn btn-sm btn-warning" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% if session.get('role') == 'admin' %}
+                        <form action="/supprimer/{{ m.id }}" method="POST" style="display:inline-block"
+                            onsubmit="return confirm('Supprimer ce médicament ?');">
+                            <button class="btn btn-sm btn-danger" title="Supprimer">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+
+<!-- =============== JS FILTRES + EXPORT =============== -->
+<script>
+    let table;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        table = $('#produitsTable').DataTable({
+            language: { url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json" },
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+        });
+
+        // Filtre catégorie (colonne 3)
+        document.getElementById("filterCategorie").addEventListener("change", function () {
+            table.column(3).search(this.value).draw();
+        });
+
+        // Filtre forme (colonne 2)
+        document.getElementById("filterForme").addEventListener("change", function () {
+            table.column(2).search(this.value).draw();
+        });
+
+        // Filtre stock (colonne 4)
+        document.getElementById("filterStock").addEventListener("change", function () {
+            let val = this.value;
+            if (val === "faible") {
+                table.column(4).search("^([0-9]|[1-9][0-9])$", true, false).draw();
+            } else if (val === "ok") {
+                table.column(4).search("^[1-9][0-9][0-9]+$", true, false).draw();
+            } else {
+                table.column(4).search("").draw();
+            }
+        });
+
+        // Filtre expiration (colonne 6)
+        document.getElementById("filterExp").addEventListener("keyup", function () {
+            let days = parseInt(this.value);
+            $.fn.dataTable.ext.search = [];
+            if (days) {
+                $.fn.dataTable.ext.search.push(function (settings, data) {
+                    let exp = data[6];
+                    if (!exp) return false;
+                    let d = new Date(exp);
+                    let now = new Date();
+                    let diff = (d - now) / (1000 * 3600 * 24);
+                    return diff <= days;
+                });
+            }
+            table.draw();
+        });
+
+        // Réinitialisation
+        document.getElementById("resetFilter").addEventListener("click", function () {
+            document.getElementById("filterCategorie").value = "";
+            document.getElementById("filterForme").value = "";
+            document.getElementById("filterStock").value = "";
+            document.getElementById("filterExp").value = "";
+            $.fn.dataTable.ext.search = [];
+            table.search("").columns().search("").draw();
+        });
+
+        // Export Excel filtré
+        document.getElementById("exportExcel").addEventListener("click", function () {
+            exportFiltered("/export/excel/filtered");
+        });
+
+        // Export PDF filtré
+        document.getElementById("exportPDF").addEventListener("click", function () {
+            exportFiltered("/export/pdf/filtered");
+        });
+    });
+
+    function exportFiltered(url) {
+        let data = table.rows({ search: "applied" }).data().toArray();
+        fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        })
+            .then(res => res.blob())
+            .then(blob => {
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = url.endsWith("excel/filtered") ? "medicaments_filtres.xlsx" : "medicaments_filtres.pdf";
+                link.click();
+            });
+    }
+</script>
+
+{% endblock %}

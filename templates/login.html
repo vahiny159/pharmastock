@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Connexion - Pharmacie</title>
+
+    <!-- AdminLTE + Bootstrap + FontAwesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #3c8dbc, #1a2226);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            width: 420px;
+            animation: fadeIn 0.7s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-logo b {
+            color: #ffffff;
+        }
+
+        .card {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            border-radius: 25px;
+            transition: 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #004085 !important;
+            transform: scale(1.03);
+        }
+
+        .input-group-text {
+            background-color: #3c8dbc;
+            color: #fff;
+            border: none;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+    </style>
+
+</head>
+
+<body class="login-page">
+
+    <div class="login-box">
+
+        <div class="login-logo mb-4">
+            <img src="/static/pharmastock.svg" alt="PharmaStock" style="width:340px;">
+        </div>
+
+        <div class="card shadow-lg">
+            <div class="card-body login-card-body">
+
+                <p class="login-box-msg text-muted">
+                    Connectez-vous pour accéder au tableau de bord
+                </p>
+
+                <!-- Message d'erreur -->
+                {% if erreur %}
+                <div class="alert alert-danger text-center">
+                    <i class="fas fa-exclamation-circle"></i> {{ erreur }}
+                </div>
+                {% endif %}
+
+                <form action="/login" method="POST">
+
+                    <!-- Username -->
+                    <div class="input-group mb-3">
+                        <input type="text" name="username" class="form-control" placeholder="Nom d'utilisateur" required
+                            autofocus>
+                        <div class="input-group-append">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="input-group mb-4">
+                        <input type="password" name="password" class="form-control" placeholder="Mot de passe" required>
+                        <div class="input-group-append">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-primary btn-block py-2">
+                        <i class="fas fa-sign-in-alt"></i> Connexion
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+
+</body>
+
+</html>

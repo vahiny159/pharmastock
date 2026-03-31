@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h1 class="mb-4"><i class="fas fa-info-circle"></i> À propos de PharmaStock</h1>
+
+<div class="row">
+    <!-- Colonne Logiciel / Développeur -->
+    <div class="col-md-6 mb-4">
+        <div class="card card-primary card-outline h-100 shadow">
+            <div class="card-body box-profile">
+                <div class="text-center mb-3">
+                    <div style="background-color:#e9ecef; border-radius:50%; width:100px; height:100px; display:inline-flex; align-items:center; justify-content:center;">
+                        <i class="fas fa-laptop-medical fa-3x text-primary"></i>
+                    </div>
+                </div>
+
+                <h3 class="profile-username text-center">PharmaStock</h3>
+                <p class="text-muted text-center">Version 1.0.0</p>
+
+                <ul class="list-group list-group-unbordered mb-3">
+                    <li class="list-group-item">
+                        <b>Développeur</b> <span class="float-right font-weight-bold">Vahiny Nirina Razafimahandry</span>
+                    </li>
+                    <li class="list-group-item">
+                        <b>Objectif</b> <span class="float-right text-muted">Projet de Licence</span>
+                    </li>
+                    <li class="list-group-item">
+                        <b>Description</b> <span class="float-right text-muted">Gestion dynamique de stock de pharmacie</span>
+                    </li>
+                </ul>
+
+                <p class="text-justify px-2 mt-3 text-muted">
+                    Ce logiciel a été développé dans le but d'informatiser et d'optimiser la gestion quotidienne d'une pharmacie. 
+                    Il propose le suivi du stock en temps réel, l'historique des ventes et mouvements, des alertes de péremption, 
+                    la gestion des fournisseurs, ainsi que des accès sécurisés selon les rôles.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne Technologies Mises en Œuvre -->
+    <div class="col-md-6 mb-4">
+        <div class="card card-success card-outline h-100 shadow">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-layer-group"></i> Technologies (Stack) utilisées</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Backend -->
+                    <div class="col-sm-6 mb-4">
+                        <h5 class="border-bottom pb-2"><i class="fas fa-server text-secondary"></i> Backend</h5>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="fab fa-python text-primary fa-fw"></i> <strong>Python 3</strong></li>
+                            <li class="mb-2"><i class="fas fa-pepper-hot text-danger fa-fw"></i> <strong>Flask</strong> (Framework Web)</li>
+                            <li class="mb-2"><i class="fas fa-database text-info fa-fw"></i> <strong>SQLite3</strong> (Base de données)</li>
+                            <li class="mb-2"><i class="fas fa-file-excel text-success fa-fw"></i> <strong>Pandas / Openpyxl</strong> (Exports Excel)</li>
+                            <li class="mb-2"><i class="fas fa-file-pdf text-danger fa-fw"></i> <strong>FPDF</strong> (Exports PDF)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Frontend -->
+                    <div class="col-sm-6 mb-4">
+                        <h5 class="border-bottom pb-2"><i class="fas fa-laptop-code text-secondary"></i> Frontend</h5>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="fab fa-html5 text-orange fa-fw"></i> <strong>HTML5 / Jinja2</strong> (Templating)</li>
+                            <li class="mb-2"><i class="fab fa-css3-alt text-primary fa-fw"></i> <strong>CSS3 / Bootstrap 4</strong> (Design)</li>
+                            <li class="mb-2"><i class="fab fa-js text-warning fa-fw"></i> <strong>JavaScript / jQuery</strong> (Interactivité)</li>
+                            <li class="mb-2"><i class="fas fa-tachometer-alt text-dark fa-fw"></i> <strong>AdminLTE 3</strong> (Thème UI)</li>
+                            <li class="mb-2"><i class="fas fa-table text-secondary fa-fw"></i> <strong>DataTables</strong> (Tableaux)</li>
+                            <li class="mb-2"><i class="fas fa-chart-pie text-pink fa-fw"></i> <strong>Chart.js</strong> (Graphiques)</li>
+                            <li class="mb-2"><i class="fas fa-search text-success fa-fw"></i> <strong>Select2</strong> (Recherche dynamique)</li>
+                            <li class="mb-2"><i class="fab fa-font-awesome text-info fa-fw"></i> <strong>FontAwesome</strong> (Icônes)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

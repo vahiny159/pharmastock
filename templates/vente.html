@@ -1,0 +1,143 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+
+<h1><i class="fas fa-shopping-cart"></i> Nouvelle Vente</h1>
+
+<div class="row mt-4">
+    <div class="col-md-7">
+        <div class="card shadow" style="border-radius: 15px;">
+            <div class="card-header bg-success" style="border-radius: 15px 15px 0 0;">
+                <h3 class="card-title text-white"><i class="fas fa-receipt"></i> Enregistrer une vente</h3>
+            </div>
+
+            <form action="/vente" method="POST" class="p-3">
+                <div class="card-body">
+
+                    {% if erreur %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i> {{ erreur }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Recherche + choix du medicament avec Select2 -->
+                    <div class="form-group mb-4">
+                        <label><i class="fas fa-search text-success"></i> <strong>Rechercher un medicament</strong></label>
+                        <select name="medicament_id" id="selectMed" class="form-control" required style="width:100%;">
+                            <option value="">-- Tapez pour rechercher --</option>
+                            {% for m in medicaments %}
+                            <option value="{{ m.id }}" data-prix="{{ m.prix }}" data-stock="{{ m.quantite }}">
+                                {{ m.nom }} | Stock: {{ m.quantite }} | {{ "{:,.0f}".format(m.prix) }} Ar
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted"><i class="fas fa-info-circle"></i> Seuls les medicaments en stock sont affichés.</small>
+                    </div>
+
+                    <!-- Quantite -->
+                    <div class="form-group mb-4">
+                        <label><i class="fas fa-boxes text-success"></i> <strong>Quantite a vendre</strong></label>
+                        <input type="number" name="quantite" id="quantiteInput" class="form-control form-control-lg"
+                            min="1" value="1" required onchange="updateTotal()" oninput="updateTotal()">
+                        <small class="text-muted" id="stockInfo"></small>
+                    </div>
+
+                </div>
+
+                <!-- Resume de la vente -->
+                <div class="card mx-3 mb-3 bg-light border">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <span>Prix unitaire :</span>
+                            <strong id="prixUnitaire">0 Ar</strong>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="h5">Total :</span>
+                            <strong class="h4 text-success" id="totalDisplay">0 Ar</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer d-flex justify-content-between" style="border-radius: 0 0 15px 15px;">
+                    <a href="/historique-ventes" class="btn btn-secondary px-4" style="border-radius: 25px;">
+                        <i class="fas fa-history"></i> Historique
+                    </a>
+                    <button type="submit" class="btn btn-success px-4" style="border-radius: 25px;">
+                        <i class="fas fa-check"></i> Valider la vente
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Panneau info -->
+    <div class="col-md-5">
+        <div class="card bg-light">
+            <div class="card-header"><h5><i class="fas fa-info-circle"></i> Comment ca fonctionne ?</h5></div>
+            <div class="card-body">
+                <ol>
+                    <li>Tapez le nom du medicament pour le rechercher.</li>
+                    <li>Selectionnez-le dans la liste deroulante.</li>
+                    <li>Indiquez la quantite vendue.</li>
+                    <li>Le total est calcule automatiquement.</li>
+                    <li>Cliquez sur <strong>"Valider la vente"</strong>.</li>
+                </ol>
+                <hr>
+                <p class="text-muted"><i class="fas fa-check-circle text-success"></i> Le stock sera automatiquement mis a jour apres validation.</p>
+                <p class="text-muted"><i class="fas fa-history text-primary"></i> La vente sera enregistree dans l'historique.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#selectMed').select2({
+            theme: 'bootstrap-5',
+            placeholder: "-- Tapez pour rechercher un medicament --",
+            allowClear: true,
+            width: '100%'
+        });
+
+        // Quand la selection change via Select2
+        $('#selectMed').on('change', function () {
+            updatePrix();
+        });
+    });
+
+    function updatePrix() {
+        const sel = document.getElementById("selectMed");
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) {
+            document.getElementById("prixUnitaire").textContent = "0 Ar";
+            document.getElementById("totalDisplay").textContent = "0 Ar";
+            document.getElementById("stockInfo").textContent = "";
+            return;
+        }
+        const prix = parseFloat(opt.getAttribute("data-prix")) || 0;
+        const stock = parseInt(opt.getAttribute("data-stock")) || 0;
+        document.getElementById("prixUnitaire").textContent = prix.toLocaleString('fr-FR') + " Ar";
+        document.getElementById("stockInfo").textContent = "Stock disponible : " + stock + " unites";
+        document.getElementById("quantiteInput").max = stock;
+        updateTotal();
+    }
+
+    function updateTotal() {
+        const sel = document.getElementById("selectMed");
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return;
+        const prix = parseFloat(opt.getAttribute("data-prix")) || 0;
+        const qte = parseInt(document.getElementById("quantiteInput").value) || 0;
+        const total = prix * qte;
+        document.getElementById("totalDisplay").textContent = total.toLocaleString('fr-FR') + " Ar";
+    }
+</script>
+
+{% endblock %}

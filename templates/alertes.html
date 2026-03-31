@@ -1,0 +1,207 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h1 class="mb-4">
+    <i class="fas fa-bell"></i> Alertes
+</h1>
+
+<a href="/export/alertes/excel" class="btn btn-success btn-sm">
+    <i class="fas fa-file-excel"></i> Export Excel
+</a>
+
+<a href="/export/alertes/pdf" class="btn btn-danger btn-sm">
+    <i class="fas fa-file-pdf"></i> Export PDF
+</a>
+
+
+{% set nb_total = perimes|length + expiration_proche|length + stock_faible|length %}
+
+{% if nb_total == 0 %}
+
+<!-- Aucun résultat -->
+<div class="card shadow-sm mt-4">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+        <h4>Aucune alerte détectée</h4>
+        <p class="text-muted">Tout est en ordre.</p>
+        <a href="/produits" class="btn btn-outline-primary mt-3">
+            <i class="fas fa-capsules"></i> Voir la liste des produits
+        </a>
+    </div>
+</div>
+
+{% else %}
+
+<style>
+    .alert-box {
+        border-radius: 7px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .alert-actions a {
+        margin-left: 6px;
+    }
+
+    .alert-title {
+        font-size: 1.20rem;
+        font-weight: bold;
+    }
+
+    .category-card {
+        border-radius: 8px;
+    }
+
+    .category-header {
+        cursor: pointer;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+
+
+<div class="accordion" id="alertesAccordion">
+
+
+    <!-- ============================
+            1. PÉRIMÉS
+    =============================== -->
+    <div class="card category-card shadow-sm mb-3 border-danger">
+
+        <div class="category-header bg-danger text-white alert-toggle" data-target="bloc-perimes">
+            <span class="alert-title"><i class="fas fa-skull-crossbones"></i> Médicaments périmés</span>
+            <span class="badge bg-white text-danger">{{ perimes|length }}</span>
+        </div>
+
+        <div id="bloc-perimes" class="card-body d-none">
+
+            {% if perimes|length == 0 %}
+            <p class="text-muted mb-0">Aucun médicament périmé.</p>
+            {% endif %}
+
+            {% for m in perimes %}
+            <div class="alert-box bg-danger text-white shadow-sm">
+                <div>
+                    <strong>{{ m.nom }}</strong><br>
+                    <span class="badge bg-dark">Périmé depuis {{ m.jours }} jours</span>
+                </div>
+
+                <div class="alert-actions">
+                    <a href="/mouvement/{{ m.id }}" class="btn btn-light btn-sm" title="Mouvement">
+                        <i class="fas fa-exchange-alt"></i>
+                    </a>
+                    <a href="/modifier/{{ m.id }}" class="btn btn-outline-light btn-sm" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================
+            2. EXPIRATION PROCHE
+    =============================== -->
+    <div class="card category-card shadow-sm mb-3 border-warning">
+
+        <div class="category-header bg-warning text-dark alert-toggle" data-target="bloc-exp">
+            <span class="alert-title"><i class="fas fa-hourglass-end"></i> Expiration proche</span>
+            <span class="badge bg-dark text-white">{{ expiration_proche|length }}</span>
+        </div>
+
+        <div id="bloc-exp" class="card-body d-none">
+
+            {% if expiration_proche|length == 0 %}
+            <p class="text-muted mb-0">Aucune expiration proche.</p>
+            {% endif %}
+
+            {% for m in expiration_proche %}
+            <div class="alert-box bg-warning text-dark shadow-sm">
+                <div>
+                    <strong>{{ m.nom }}</strong><br>
+                    <span class="badge bg-secondary">{{ m.jours }} jours restants</span>
+                </div>
+
+                <div class="alert-actions">
+                    <a href="/mouvement/{{ m.id }}" class="btn btn-dark btn-sm" title="Stock">
+                        <i class="fas fa-exchange-alt"></i>
+                    </a>
+                    <a href="/modifier/{{ m.id }}" class="btn btn-outline-dark btn-sm" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================
+            3. STOCK FAIBLE
+    =============================== -->
+    <div class="card category-card shadow-sm mb-3 border-info">
+
+        <div class="category-header bg-info text-white alert-toggle" data-target="bloc-stock">
+            <span class="alert-title"><i class="fas fa-exclamation-triangle"></i> Stock faible</span>
+            <span class="badge bg-dark text-warning">{{ stock_faible|length }}</span>
+        </div>
+
+        <div id="bloc-stock" class="card-body d-none">
+
+            {% if stock_faible|length == 0 %}
+            <p class="text-muted mb-0">Aucun stock critique.</p>
+            {% endif %}
+
+            {% for m in stock_faible %}
+            <div class="alert-box bg-info text-white shadow-sm">
+                <div>
+                    <strong>{{ m.nom }}</strong><br>
+                    <span class="badge bg-dark">Stock : {{ m.quantite }}</span>
+                    <span class="badge bg-warning text-dark">Seuil : {{ m.seuil }}</span>
+                </div>
+
+                <div class="alert-actions">
+                    <a href="/mouvement/{{ m.id }}" class="btn btn-dark btn-sm" title="Ajouter stock">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                    <a href="/modifier/{{ m.id }}" class="btn btn-outline-dark btn-sm" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Toggle JS -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".alert-toggle").forEach(function (header) {
+            header.addEventListener("click", function () {
+                const target = document.getElementById(this.dataset.target);
+                target.classList.toggle("d-none");
+            });
+        });
+    });
+</script>
+
+{% endif %}
+
+{% endblock %}

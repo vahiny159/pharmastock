@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<!-- Titre -->
+<h1 class="mb-4">
+    <i class="fas fa-chart-line"></i> Dashboard
+</h1>
+
+<!-- Cartes statistiques rapides -->
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="small-box bg-primary">
+            <div class="inner">
+                <h3>{{ medicaments|length }}</h3>
+                <p>Total Médicaments</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-pills"></i>
+            </div>
+            <a href="/produits" class="small-box-footer">Voir tous <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>{{ stock_labels|length }}</h3>
+                <p>Stocks Faibles</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <a href="/alertes" class="small-box-footer">Voir les alertes <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="small-box bg-danger">
+            <div class="inner">
+                <h3>{{ expiration_labels|length }}</h3>
+                <p>Proches Péremption</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <a href="/alertes" class="small-box-footer">Voir les alertes <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="small-box bg-success">
+            <div class="inner">
+                <h3>{{ "{:,.0f}".format(total_ventes_jour) }} Ar</h3>
+                <p>Ventes du Jour</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <a href="/historique-ventes" class="small-box-footer">Voir l'historique <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Graphiques -->
+<div class="row">
+
+    <div class="col-md-6">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-pie-chart"></i> Répartition des formes</h3>
+            </div>
+            <div class="card-body">
+                <canvas id="formeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card card-warning">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-layer-group"></i> Stocks faibles</h3>
+            </div>
+            <div class="card-body">
+                <canvas id="stockChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card card-danger">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-hourglass-end"></i> Proches de la péremption</h3>
+            </div>
+            <div class="card-body">
+                <canvas id="expirationChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<script>
+    const formesLabels = {{ formes_labels | default ([]) | tojson }};
+    const formesValues = {{ formes_values | default ([]) | tojson }};
+    const stockLabels = {{ stock_labels | default ([]) | tojson }};
+    const stockValues = {{ stock_values | default ([]) | tojson }};
+    const expLabels = {{ expiration_labels | default ([]) | tojson }};
+    const expValues = {{ expiration_values | default ([]) | tojson }};
+
+    if (formesLabels.length > 0) {
+        new Chart(document.getElementById('formeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: formesLabels,
+                datasets: [{ data: formesValues, backgroundColor: ['#007bff','#28a745','#ffc107','#dc3545','#17a2b8','#6f42c1','#fd7e14','#20c997'] }]
+            }
+        });
+    }
+
+    if (stockLabels.length > 0) {
+        new Chart(document.getElementById('stockChart'), {
+            type: 'bar',
+            data: {
+                labels: stockLabels,
+                datasets: [{ label: 'Stock faible', data: stockValues, backgroundColor: '#ffc107' }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    if (expLabels.length > 0) {
+        new Chart(document.getElementById('expirationChart'), {
+            type: 'bar',
+            data: {
+                labels: expLabels,
+                datasets: [{ label: 'Jours restants', data: expValues, backgroundColor: '#dc3545' }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    }
+</script>
+
+{% endblock %}
