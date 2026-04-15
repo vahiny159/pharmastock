@@ -1,30 +1,51 @@
 {% extends "layout.html" %}
 {% block content %}
 
-<h1><i class="fas fa-user-cog"></i> {{ titre }}</h1>
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-user-cog" style="color:var(--indigo);"></i> {{ titre }}</h1>
+        <p>Gérez les informations du compte utilisateur</p>
+    </div>
+    <a href="/utilisateurs" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
 
-<div class="row mt-4">
-    <div class="col-md-6">
-        <div class="card shadow" style="border-radius: 15px;">
-            <div class="card-header bg-primary" style="border-radius: 15px 15px 0 0;">
-                <h3 class="card-title text-white">
-                    <i class="fas fa-user{% if not user %}-plus{% endif %}"></i>
-                    {{ titre }}
-                </h3>
+<div class="row">
+    <div class="col-md-7 mb-3">
+        <div class="card-ps">
+            <div class="card-head">
+                <i class="fas fa-user{% if not user %}-plus{% endif %}" style="color:var(--indigo);"></i> Formulaire Utilisateur
             </div>
 
-            <form action="" method="POST" class="p-3">
-                <div class="card-body">
+            <form action="" method="POST">
+                <div class="card-bod">
 
                     {% if erreur %}
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-circle"></i> {{ erreur }}
-                    </div>
+                    <div class="alert alert-danger mb-4"><i class="fas fa-exclamation-circle mr-2"></i> {{ erreur }}</div>
                     {% endif %}
+
+                    <div class="row">
+                        <!-- Nom -->
+                        <div class="col-md-6 form-group mb-3">
+                            <label>Nom</label>
+                            <input type="text" name="nom" class="form-control"
+                                   value="{{ user.nom if user else '' }}"
+                                   placeholder="ex: Rakoto">
+                        </div>
+
+                        <!-- Prénom -->
+                        <div class="col-md-6 form-group mb-3">
+                            <label>Prénom</label>
+                            <input type="text" name="prenom" class="form-control"
+                                   value="{{ user.prenom if user else '' }}"
+                                   placeholder="ex: Jean">
+                        </div>
+                    </div>
 
                     <!-- Nom d'utilisateur -->
                     <div class="form-group mb-3">
-                        <label><i class="fas fa-user text-primary"></i> Nom d'utilisateur</label>
+                        <label>Nom d'utilisateur (login) *</label>
                         <input type="text" name="username" class="form-control"
                                value="{{ user.username if user else '' }}"
                                required placeholder="ex: pharmacien2">
@@ -32,18 +53,18 @@
 
                     <!-- Mot de passe -->
                     <div class="form-group mb-3">
-                        <label><i class="fas fa-lock text-primary"></i> Mot de passe</label>
+                        <label>Mot de passe {% if not user %}*{% endif %}</label>
                         <input type="password" name="password" class="form-control"
                                {% if not user %}required{% endif %}
                                placeholder="{% if user %}Laisser vide pour ne pas changer{% else %}Mot de passe{% endif %}">
                         {% if user %}
-                        <small class="text-muted">Laissez vide pour conserver le mot de passe actuel.</small>
+                        <small class="text-muted mt-1 d-block"><i class="fas fa-info-circle mr-1"></i> Laissez vide pour conserver le mot de passe actuel.</small>
                         {% endif %}
                     </div>
 
                     <!-- Role -->
                     <div class="form-group mb-3">
-                        <label><i class="fas fa-shield-alt text-primary"></i> Role</label>
+                        <label>Rôle *</label>
                         <select name="role" class="form-control" required>
                             <option value="pharmacien" {% if user and user.role == 'pharmacien' %}selected{% endif %}>
                                 Pharmacien
@@ -56,11 +77,11 @@
 
                 </div>
 
-                <div class="card-footer d-flex justify-content-between" style="border-radius: 0 0 15px 15px;">
-                    <a href="/utilisateurs" class="btn btn-secondary px-4" style="border-radius: 25px;">
-                        <i class="fas fa-arrow-left"></i> Retour
+                <div class="card-foot">
+                    <a href="/utilisateurs" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Annuler
                     </a>
-                    <button type="submit" class="btn btn-primary px-4" style="border-radius: 25px;">
+                    <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> Enregistrer
                     </button>
                 </div>
@@ -68,22 +89,24 @@
         </div>
     </div>
 
-    <div class="col-md-6">
-        <div class="card bg-light">
-            <div class="card-header"><h5><i class="fas fa-info-circle"></i> Roles dans PharmaStock</h5></div>
-            <div class="card-body">
-                <div class="d-flex align-items-start mb-3">
-                    <span class="badge badge-danger mr-3 mt-1" style="font-size:1em;">Admin</span>
+    <div class="col-md-5 mb-3">
+        <div class="card-ps">
+            <div class="card-head">
+                <i class="fas fa-info-circle" style="color:var(--blue);"></i> Rôles dans PharmaStock
+            </div>
+            <div class="card-bod">
+                <div class="d-flex align-items-start mb-4">
+                    <span class="badge badge-primary px-3 py-2 mr-3 mt-1" style="flex-shrink:0;">Admin</span>
                     <div>
-                        <strong>Administrateur</strong><br>
-                        <small class="text-muted">Peut tout faire : ajouter/modifier/supprimer des medicaments, gerer les fournisseurs, creer des comptes.</small>
+                        <strong style="color:var(--text); display:block; margin-bottom:4px;">Administrateur</strong>
+                        <span class="text-muted" style="font-size:0.875rem; line-height:1.5; display:block;">Peut tout faire : ajouter/modifier/supprimer des médicaments, gérer les fournisseurs, les commandes et les comptes utilisateurs.</span>
                     </div>
                 </div>
                 <div class="d-flex align-items-start">
-                    <span class="badge badge-info mr-3 mt-1" style="font-size:1em;">Pharmacien</span>
+                    <span class="badge badge-success px-3 py-2 mr-3 mt-1" style="flex-shrink:0;">Pharmacien</span>
                     <div>
-                        <strong>Pharmacien</strong><br>
-                        <small class="text-muted">Peut consulter les stocks, enregistrer des ventes, mais ne peut pas supprimer ni gerer les comptes.</small>
+                        <strong style="color:var(--text); display:block; margin-bottom:4px;">Pharmacien</strong>
+                        <span class="text-muted" style="font-size:0.875rem; line-height:1.5; display:block;">Peut consulter les stocks, enregistrer des ventes, réceptionner des livraisons, mais ne peut pas supprimer ni gérer les comptes.</span>
                     </div>
                 </div>
             </div>

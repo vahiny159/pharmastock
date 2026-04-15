@@ -1,72 +1,95 @@
 {% extends "layout.html" %}
 {% block content %}
 
-<!-- Select2 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet"/>
 
-<h1><i class="fas fa-shopping-cart"></i> Nouvelle Vente</h1>
+<div class="page-header">
+    <h1><i class="fas fa-shopping-cart" style="color:var(--green);"></i> Nouvelle Vente</h1>
+    <p>Enregistrez une vente de médicaments</p>
+</div>
 
-<div class="row mt-4">
-    <div class="col-md-7">
-        <div class="card shadow" style="border-radius: 15px;">
-            <div class="card-header bg-success" style="border-radius: 15px 15px 0 0;">
-                <h3 class="card-title text-white"><i class="fas fa-receipt"></i> Enregistrer une vente</h3>
+{% if success %}
+<div class="alert alert-success alert-dismissible fade show mb-4">
+    <i class="fas fa-check-circle mr-2"></i>
+    <strong>Vente enregistrée avec succès !</strong>
+    <a href="/vente/recu/{{ success }}" class="btn btn-outline-success btn-sm ml-3" target="_blank">
+        <i class="fas fa-print"></i> Imprimer le reçu
+    </a>
+    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- Formulaire -->
+    <div class="col-md-7 mb-3">
+        <div class="card-ps">
+            <div class="card-head">
+                <i class="fas fa-receipt" style="color:var(--green);"></i>
+                Enregistrer une vente
             </div>
-
-            <form action="/vente" method="POST" class="p-3">
-                <div class="card-body">
+            <form action="/vente" method="POST" id="venteForm">
+                <div class="card-bod">
 
                     {% if erreur %}
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-circle"></i> {{ erreur }}
+                    <div class="alert alert-danger mb-3">
+                        <i class="fas fa-exclamation-circle mr-2"></i> {{ erreur }}
                     </div>
                     {% endif %}
 
-                    <!-- Recherche + choix du medicament avec Select2 -->
-                    <div class="form-group mb-4">
-                        <label><i class="fas fa-search text-success"></i> <strong>Rechercher un medicament</strong></label>
-                        <select name="medicament_id" id="selectMed" class="form-control" required style="width:100%;">
-                            <option value="">-- Tapez pour rechercher --</option>
-                            {% for m in medicaments %}
-                            <option value="{{ m.id }}" data-prix="{{ m.prix }}" data-stock="{{ m.quantite }}">
-                                {{ m.nom }} | Stock: {{ m.quantite }} | {{ "{:,.0f}".format(m.prix) }} Ar
-                            </option>
-                            {% endfor %}
-                        </select>
-                        <small class="text-muted"><i class="fas fa-info-circle"></i> Seuls les medicaments en stock sont affichés.</small>
+                    <div class="form-group mb-3">
+                        <label>Nom du client <span style="font-weight:400; text-transform:none;">(optionnel)</span></label>
+                        <input type="text" name="client" class="form-control" placeholder="Ex : M. Rakoto">
                     </div>
 
-                    <!-- Quantite -->
-                    <div class="form-group mb-4">
-                        <label><i class="fas fa-boxes text-success"></i> <strong>Quantite a vendre</strong></label>
-                        <input type="number" name="quantite" id="quantiteInput" class="form-control form-control-lg"
-                            min="1" value="1" required onchange="updateTotal()" oninput="updateTotal()">
-                        <small class="text-muted" id="stockInfo"></small>
+                    <!-- Lignes médicaments -->
+                    <div id="lignesVente">
+                        <div class="ligne-vente mb-3 p-3" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px;">
+                            <div class="row align-items-end">
+                                <div class="col-md-6 form-group mb-2">
+                                    <label>Médicament</label>
+                                    <select name="medicament_id[]" class="form-control selectMed" required style="width:100%;">
+                                        <option value="">-- Sélectionner --</option>
+                                        {% for m in medicaments %}
+                                        <option value="{{ m.id }}" data-prix="{{ m.prix }}" data-stock="{{ m.quantite }}">
+                                            {{ m.nom }} | Stock: {{ m.quantite }} | {{ "{:,.0f}".format(m.prix) }} Ar
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3 form-group mb-2">
+                                    <label>Quantité</label>
+                                    <input type="number" name="quantite[]" class="form-control qte-input" min="1" value="1" required>
+                                </div>
+                                <div class="col-md-2 form-group mb-2">
+                                    <label>Sous-total</label>
+                                    <div class="form-control sous-total" style="background:white; font-weight:600; color:var(--green);">0 Ar</div>
+                                </div>
+                                <div class="col-md-1 mb-2 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-sm btn-supprimer-ligne" disabled title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
+                    <button type="button" class="btn btn-outline-success btn-sm" id="btnAjouterLigne">
+                        <i class="fas fa-plus"></i> Ajouter un médicament
+                    </button>
                 </div>
 
-                <!-- Resume de la vente -->
-                <div class="card mx-3 mb-3 bg-light border">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <span>Prix unitaire :</span>
-                            <strong id="prixUnitaire">0 Ar</strong>
-                        </div>
-                        <hr>
-                        <div class="d-flex justify-content-between">
-                            <span class="h5">Total :</span>
-                            <strong class="h4 text-success" id="totalDisplay">0 Ar</strong>
-                        </div>
-                    </div>
+                <!-- Total -->
+                <div style="margin:0 20px 16px; padding:14px 18px; background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:600; font-size:0.95rem;">Total de la vente :</span>
+                    <strong style="color:var(--green); font-size:1.1rem;" id="totalGeneral">0 Ar</strong>
                 </div>
 
-                <div class="card-footer d-flex justify-content-between" style="border-radius: 0 0 15px 15px;">
-                    <a href="/historique-ventes" class="btn btn-secondary px-4" style="border-radius: 25px;">
+                <div class="card-foot">
+                    <a href="/historique-ventes" class="btn btn-secondary">
                         <i class="fas fa-history"></i> Historique
                     </a>
-                    <button type="submit" class="btn btn-success px-4" style="border-radius: 25px;">
+                    <button type="submit" class="btn btn-success">
                         <i class="fas fa-check"></i> Valider la vente
                     </button>
                 </div>
@@ -74,70 +97,87 @@
         </div>
     </div>
 
-    <!-- Panneau info -->
-    <div class="col-md-5">
-        <div class="card bg-light">
-            <div class="card-header"><h5><i class="fas fa-info-circle"></i> Comment ca fonctionne ?</h5></div>
-            <div class="card-body">
-                <ol>
-                    <li>Tapez le nom du medicament pour le rechercher.</li>
-                    <li>Selectionnez-le dans la liste deroulante.</li>
-                    <li>Indiquez la quantite vendue.</li>
-                    <li>Le total est calcule automatiquement.</li>
+    <!-- Aide -->
+    <div class="col-md-5 mb-3">
+        <div class="card-ps">
+            <div class="card-head">
+                <i class="fas fa-info-circle" style="color:var(--blue);"></i>
+                Comment ça fonctionne ?
+            </div>
+            <div class="card-bod">
+                <ol style="font-size:0.875rem; line-height:2; padding-left:18px; color:#374151;">
+                    <li>Entrez le nom du client (optionnel).</li>
+                    <li>Sélectionnez un médicament dans la liste.</li>
+                    <li>Indiquez la quantité vendue.</li>
+                    <li>Cliquez sur <strong>"Ajouter un médicament"</strong> pour une vente multi-produits.</li>
+                    <li>Le total est calculé automatiquement.</li>
                     <li>Cliquez sur <strong>"Valider la vente"</strong>.</li>
                 </ol>
-                <hr>
-                <p class="text-muted"><i class="fas fa-check-circle text-success"></i> Le stock sera automatiquement mis a jour apres validation.</p>
-                <p class="text-muted"><i class="fas fa-history text-primary"></i> La vente sera enregistree dans l'historique.</p>
+                <hr style="border-color:var(--border); margin:14px 0;">
+                <p style="font-size:0.855rem; color:var(--muted); margin-bottom:8px;">
+                    <i class="fas fa-check-circle" style="color:var(--green);"></i>
+                    Le stock sera automatiquement mis à jour.
+                </p>
+                <p style="font-size:0.855rem; color:var(--muted);">
+                    <i class="fas fa-print" style="color:var(--blue);"></i>
+                    Un reçu imprimable sera disponible après validation.
+                </p>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Select2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
 <script>
-    $(document).ready(function () {
-        $('#selectMed').select2({
-            theme: 'bootstrap-5',
-            placeholder: "-- Tapez pour rechercher un medicament --",
-            allowClear: true,
-            width: '100%'
-        });
+    function initLigne(ligne) {
+        const sel = $(ligne).find('.selectMed');
+        sel.select2({ theme: 'bootstrap-5', placeholder: "-- Tapez pour rechercher --", allowClear: true, width: '100%' });
+        sel.off('change').on('change', function() { updateSousTotal(ligne); });
+        $(ligne).find('.qte-input').off('input change').on('input change', function() { updateSousTotal(ligne); });
+    }
 
-        // Quand la selection change via Select2
-        $('#selectMed').on('change', function () {
-            updatePrix();
-        });
-    });
-
-    function updatePrix() {
-        const sel = document.getElementById("selectMed");
+    function updateSousTotal(ligne) {
+        const sel = $(ligne).find('.selectMed')[0];
         const opt = sel.options[sel.selectedIndex];
-        if (!opt || !opt.value) {
-            document.getElementById("prixUnitaire").textContent = "0 Ar";
-            document.getElementById("totalDisplay").textContent = "0 Ar";
-            document.getElementById("stockInfo").textContent = "";
-            return;
-        }
-        const prix = parseFloat(opt.getAttribute("data-prix")) || 0;
-        const stock = parseInt(opt.getAttribute("data-stock")) || 0;
-        document.getElementById("prixUnitaire").textContent = prix.toLocaleString('fr-FR') + " Ar";
-        document.getElementById("stockInfo").textContent = "Stock disponible : " + stock + " unites";
-        document.getElementById("quantiteInput").max = stock;
+        if (!opt || !opt.value) { $(ligne).find('.sous-total').text('0 Ar'); updateTotal(); return; }
+        const prix = parseFloat(opt.getAttribute('data-prix')) || 0;
+        const qte  = parseInt($(ligne).find('.qte-input').val()) || 0;
+        $(ligne).find('.sous-total').text((prix * qte).toLocaleString('fr-FR') + ' Ar');
         updateTotal();
     }
 
     function updateTotal() {
-        const sel = document.getElementById("selectMed");
-        const opt = sel.options[sel.selectedIndex];
-        if (!opt || !opt.value) return;
-        const prix = parseFloat(opt.getAttribute("data-prix")) || 0;
-        const qte = parseInt(document.getElementById("quantiteInput").value) || 0;
-        const total = prix * qte;
-        document.getElementById("totalDisplay").textContent = total.toLocaleString('fr-FR') + " Ar";
+        let total = 0;
+        document.querySelectorAll('.sous-total').forEach(el => {
+            total += parseFloat(el.textContent.replace(/\s/g,'').replace('Ar','').replace(/\u00a0/g,'').replace(',','.')) || 0;
+        });
+        document.getElementById('totalGeneral').textContent = total.toLocaleString('fr-FR') + ' Ar';
     }
+
+    $(document).ready(function() {
+        document.querySelectorAll('.ligne-vente').forEach(l => initLigne(l));
+
+        $('#btnAjouterLigne').on('click', function() {
+            const firstRow = $('.ligne-vente').first();
+            firstRow.find('.selectMed').select2('destroy');
+            const template = firstRow[0].cloneNode(true);
+            initLigne(firstRow);
+            template.querySelector('.selectMed').value = '';
+            template.querySelector('.qte-input').value = 1;
+            template.querySelector('.sous-total').textContent = '0 Ar';
+            template.querySelector('.btn-supprimer-ligne').disabled = false;
+            document.getElementById('lignesVente').appendChild(template);
+            initLigne(template);
+            document.querySelectorAll('.btn-supprimer-ligne').forEach(btn => btn.disabled = false);
+        });
+
+        $(document).on('click', '.btn-supprimer-ligne', function() {
+            $(this).closest('.ligne-vente').remove();
+            updateTotal();
+            if (document.querySelectorAll('.ligne-vente').length === 1)
+                document.querySelector('.btn-supprimer-ligne').disabled = true;
+        });
+    });
 </script>
 
 {% endblock %}

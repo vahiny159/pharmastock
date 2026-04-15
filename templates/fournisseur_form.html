@@ -1,50 +1,58 @@
 {% extends "layout.html" %}
 {% block content %}
 
-<div class="container">
-    <div class="card shadow-lg" style="border-radius: 15px;">
-        <div class="card-header bg-info" style="border-radius: 15px 15px 0 0;">
-            <h3 class="card-title text-white">
-                <i class="fas fa-truck"></i> {{ titre }}
-            </h3>
-        </div>
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-truck" style="color:var(--amber);"></i> {{ titre }}</h1>
+        <p>Gérez les informations de vos fournisseurs</p>
+    </div>
+    <a href="/fournisseurs" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
 
-        <form action="{{ request.path }}" method="POST" class="p-3">
-            <div class="card-body">
+<div class="card-ps">
+    <div class="card-head">
+        <i class="fas fa-building" style="color:var(--amber);"></i> Formulaire Fournisseur
+    </div>
+    <form action="{{ request.path }}" method="POST">
+        <div class="card-bod">
+            <div class="form-group mb-3">
+                <label>Nom du fournisseur *</label>
+                <input type="text" name="nom" class="form-control" required
+                    value="{{ fournisseur.nom if fournisseur else '' }}" placeholder="Ex : PharmaDist">
+            </div>
 
-                <!-- Nom -->
-                <div class="form-group mb-3">
-                    <label><i class="fas fa-building text-info"></i> Nom du fournisseur</label>
-                    <input type="text" name="nom" class="form-control" required
-                        value="{{ fournisseur.nom if fournisseur else '' }}" placeholder="Ex : PharmaDist">
-                </div>
+            <div class="form-group mb-3">
+                <label>Adresse</label>
+                <input type="text" name="adresse" class="form-control"
+                    value="{{ fournisseur.adresse if fournisseur else '' }}" placeholder="Ex : Lot II A 23, Antananarivo">
+            </div>
 
-                <!-- Téléphone -->
-                <div class="form-group mb-3">
-                    <label><i class="fas fa-phone text-info"></i> Téléphone</label>
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label>Téléphone</label>
                     <input type="text" name="telephone" class="form-control"
                         value="{{ fournisseur.telephone if fournisseur else '' }}" placeholder="Ex : 034 00 000 00">
                 </div>
 
-                <!-- Email -->
-                <div class="form-group mb-3">
-                    <label><i class="fas fa-envelope text-info"></i> Email</label>
+                <div class="col-md-6 form-group mb-3">
+                    <label>Email</label>
                     <input type="email" name="email" class="form-control"
                         value="{{ fournisseur.email if fournisseur else '' }}" placeholder="Ex : contact@pharmadist.mg">
                 </div>
-
             </div>
+        </div>
 
-            <div class="card-footer d-flex justify-content-between" style="border-radius: 0 0 15px 15px;">
-                <a href="/fournisseurs" class="btn btn-secondary px-4" style="border-radius: 25px;">
-                    <i class="fas fa-arrow-left"></i> Retour
-                </a>
-                <button type="submit" class="btn btn-info px-4 text-white" style="border-radius: 25px;">
-                    <i class="fas fa-save"></i> Enregistrer
-                </button>
-            </div>
-        </form>
-    </div>
+        <div class="card-foot">
+            <a href="/fournisseurs" class="btn btn-outline-secondary">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-warning">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+        </div>
+    </form>
 </div>
 
 {% endblock %}

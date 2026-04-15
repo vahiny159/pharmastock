@@ -1,0 +1,1601 @@
+
+--- Diagrammes_UML_CMG.pdf ---
+Mémoire de Licence Professionnelle en Informatique de Gestion
+ Mise en place d'un système informatisé de gestion
+ de stock des médicaments
+ Centre Médical Saint Godefroi — Ambohijanahary, Antehiroka
+ Recueil des Diagrammes UML — Analyse de
+ l'existant & Modélisation
+N°
+Diagramme
+Description
+1
+Diagramme de Cas d'Utilisation (Existant)
+Interactions acteurs / fonctions actuelles
+2
+Diagramme de Classes (Existant)
+Structure statique du système manuel
+3
+Diagramme d'Activité (Existant)
+Flux du processus de vente manuel
+4
+Diagramme de Séquence (Existant)
+Scénario de vente — système manuel
+5
+Diagramme d'Objets
+Instance concrète du diagramme de classes
+6
+Diagramme d'État-Transition
+Cycle de vie de l'ÉTAT_Alerte
+1. Diagramme de Cas d'Utilisation — Système Existant
+Ce diagramme représente les interactions entre les acteurs humains et les fonctions du système actuel (manuel) de gestion
+des stocks au CMG. Trois acteurs sont identifiés : le Pharmacien, le Responsable Administratif et le Fournisseur.
+Système de Gestion de Stock (Manuel)
+Pharmacien
+Responsable■Administratif
+Fournisseur
+Gérer les fiches de stock manuelles
+Enregistrer une vente (registre)
+Vérifier dates de péremption
+Déclencher une commande (bon papier)
+Valider un bon de commande
+Réceptionner une livraison
+Contrôler la conformité
+Consulter les fiches de stock
+Livrer les médicaments commandés
+Acteur
+Cas d'utilisation
+Description
+Pharmacien
+Gérer fiches de stock
+Mise à jour manuelle des fiches cartonnées après chaque mouvement
+Pharmacien
+Enregistrer une vente
+Inscription dans le registre papier des médicaments vendus
+Pharmacien
+Vérifier péremptions
+Contrôle visuel périodique des dates sur les boîtes
+Pharmacien
+Déclencher commande
+Rédaction manuscrite d'un bon de commande
+Pharmacien
+Réceptionner livraison
+Comptage et vérification physique des médicaments livrés
+Pharmacien
+Consulter fiches stock
+Lecture des fiches cartonnées pour connaître le stock
+Resp. Admin.
+Valider bon commande
+Signature et validation administrative du bon de commande
+Resp. Admin.
+Contrôler conformité
+Vérification de la concordance livraison / bon de commande
+Fournisseur
+Livrer médicaments
+Livraison physique des médicaments au centre médical
+Observation : Aucun mécanisme d'alerte automatique n'existe. Toutes les opérations dépendent de la vigilance humaine, ce qui
+constitue le principal point de vulnérabilité du système.
+2. Diagramme de Classes — Système Existant
+Ce diagramme modélise la structure statique du système existant. Dans le contexte manuel actuel, les classes représentent
+les entités d'information gérées sur fiches papier et registres. Les relations entre classes reflètent les associations réelles
+entre documents.
+Medicament
+- IdMedicament : int
+- NomMedicament : str
+- Dosage : str
+- Forme : str
+- PrixUnitaire : float
+- DatePeremption : date
++ Rechercher()
++ VerifierPeremption()
+FicheStock
+- IdFiche : int
+- IdMedicament : int
+- QuantiteDisponible : int
+- QuantiteMinimale : int
+- DateMAJ : date
++ MettreAJour()
++ VerifierSeuil()
+FicheVente
+- IdVente : int
+- NomClient : str
+- DateVente : date
+- MontantTotal : float
++ EnregistrerVente()
++ CalculerTotal()
+LigneVente
+- IdLigneVente : int
+- IdMedicament : int
+- QuantiteVendue : int
+- PrixUnitaireVente : float
++ CalculerSousTotal()
+BonCommande
+- IdCommande : int
+- IdFournisseur : int
+- DateCommande : date
+- Statut : str
+- MontantTotal : float
++ PasserCommande()
++ Valider()
+ Fournisseur
+- IdFournisseur : int
+- NomFournisseur : str
+- Telephone : str
+- Adresse : str
++ Contacter()
+Utilisateur
+- IdUtilisateur : int
+- Nom : str
+- Login : str
+- Role : str
++ SeConnecter()
++ SeDeconnecter()
+LigneCommande
+- IdLigneCommande : int
+- IdCommande : int
+- IdMedicament : int
+- QuantiteCommandee : int
++ CalculerMontant()
+1
+1..*
+Avoir
+1
+1..*
+Contenir
+Concerner
+1
+1..*
+Contenir
+Effectuer
+1
+1..*
+Note : Dans le système existant, ces classes correspondent aux entités manipulées physiquement sur fiches cartonnées et registres
+papier. Il n'existe pas de base de données ni de classe Alerte, car aucun mécanisme d'alerte automatique n'est implémenté.
+3. Diagramme d'Activité — Processus de Vente (Système Existant)
+Ce diagramme décrit le flux d'activités du processus de dispensation et de vente de médicaments dans le système actuel.
+Chaque étape est réalisée manuellement par le pharmacien ou la caisse.
+Patient
+Pharmacien
+Caisse
+Resp. Admin.
+Se présenter à la pharmacie
+avec ordonnance
+Régler le montant
+à la caisse
+Recevoir les
+médicaments
+Vérifier validité
+de l'ordonnance
+Consulter fiche
+de stock (papier)
+Stock■disponible ?
+ Préparer les
+médicaments
+Établir la fiche
+de vente (papier)
+Déduire la quantité
+sur la fiche de stock
+Remettre médicaments
++ conseils posologie
+Calculer le montant
+(manuel)
+Encaisser le paiement
+et émettre reçu
+Vérifier seuil
+manuellement
+Stock■critique ?
+Rédiger bon
+de commande (papier)
+Oui
+Non
+Oui
+Lecture : Le diagramme utilise des swimlanes pour séparer les responsabilités. Les décisions (losanges) révèlent les points de contrôle
+manuels. L'absence d'automatisation implique des délais et des risques d'erreur à chaque transition.
+4. Diagramme de Séquence — Scénario de Vente (Système Existant)
+Ce diagramme de séquence illustre les échanges chronologiques entre les acteurs lors d'un scénario nominal de vente de
+médicaments dans le système actuel. Tous les traitements sont manuels : papier, calcul à la main, écriture sur fiche.
+Patient
+Pharmacien
+Caisse
+Fiche■de Stock
+Resp.■Admin
+Présenter ordonnance + demander médicaments
+Consulter fiche de stock (papier)
+Lire quantité disponible (réponse visuelle)
+Communiquer montant à la caisse
+Demander paiement au patient
+Effectuer le paiement
+Remettre le reçu
+Confirmer paiement encaissé
+Inscrire sortie sur fiche de stock (manuel)
+Remettre médicaments + conseils posologie
+Vérifier si stock < seuil minimum
+Oui — stock en dessous du seuil
+Signaler verbalement stock critique
+Accuser réception (verbal)
+Rédiger bon de commande (interne)
+[Fin transaction] Remercier le patient
+alt [stock insuffisant]
+Légende : Les flèches continues représentent les messages envoyés ; les flèches en pointillé représentent les réponses (retours). Le
+cadre alt encadre le comportement conditionnel lié au stock critique.
+5. Diagramme d'Objets — Instance du Diagramme de Classes
+Le diagramme d'objets est une instance concrète du diagramme de classes. Il représente un instantané du système à un
+moment précis, avec des valeurs réelles pour chaque attribut. Cet exemple illustre une transaction de vente de Paracétamol
+500mg au CMG.
+med1 : Medicament
+IdMedicament = 42
+NomMedicament = "Paracetamol"
+Dosage = "500 mg"
+Forme = "Comprime"
+PrixUnitaire = 350.00 Ar
+DatePeremption = 2026-08-30
+fiche1 : FicheStock
+IdStock = 7
+IdMedicament = 42
+QuantiteDisponible = 48
+QuantiteMinimale = 20
+Emplacement = "Rayon B-3"
+vente1 : FicheVente
+IdVente = 201
+NomClient = "Rakoto Jean"
+DateVente = 2026-03-30
+MontantTotal = 2100.00 Ar
+ligne1 : LigneVente
+IdLigneVente = 301
+IdVente = 201
+QuantiteVendue = 6
+PrixUnitaireVente = 350.00 Ar
+cmd1 : BonCommande
+IdCommande = 55
+IdFournisseur = 3
+DateCommande = 2026-03-28
+Statut = "Validee"
+user1 : Utilisateur
+IdUtilisateur = 2
+Nom = "Rakotomalala"
+Login = "pharm01"
+Role = "Pharmacien"
+fournisseur1 : Fournisseur
+IdFournisseur = 3
+NomFournisseur = "PharmaPro SARL"
+Telephone = "034 56 789 01"
+Adresse = "Antananarivo"
+lc1 : LigneCommande
+IdLigneCommande = 101
+IdCommande = 55
+IdMedicament = 42
+QuantiteCommandee = 100
+avoir
+contenir
+contenir
+effectuer
+contenir
+Lecture : Chaque boîte représente une instance concrète (objet) avec ses valeurs réelles. Le nom est souligné selon la convention
+UML : nomInstance : NomClasse. Les liens entre objets correspondent aux associations du diagramme de classes.
+6. Diagramme d'État-Transition — ETAT_Alerte
+Ce diagramme modélise le cycle de vie complet d'une Alerte dans le système informatisé proposé. Une alerte est créée
+automatiquement par le système lorsqu'un médicament atteint son seuil critique ou approche de sa date de péremption.
+ACTIVE
+entry/ Declencher()
+do/ Afficher sur tableau de bord
+ACQUITTEE
+entry/ Acquitter()
+do/ Notifier responsable
+CLOTUREE
+entry/ MettreAJour()
+do/ Archiver alerte
+seuil atteint /■Declencher()
+utilisateur acquitte /■Acquitter()
+stock toujours■critique / relancer
+stock reconstitué /■Cloture()
+stock empire /■[rupture totale]
+archivage confirmé
+Légende des états
+ACTIVE:
+Alerte déclenchée, non prise en charge
+ACQUITTEE:
+Prise en charge par un utilisateur
+CLOTUREE:
+Situation résolue, alerte archivée
+Tableau des transitions d'état
+État source
+Événement déclencheur
+Action / Opération
+État cible
+[Initial]
+Stock atteint seuil minimum
+ou péremption proche
+Declencher() — crée l'alerte
+et l'affiche sur le tableau de bord
+ACTIVE
+ACTIVE
+Stock toujours en dessous du seuil
+(boucle de surveillance)
+Relancer la notification
+ACTIVE
+ACTIVE
+Un utilisateur clique
+"Acquitter" sur l'alerte
+Acquitter() — marque l'alerte
+comme prise en charge
+ACQUITTEE
+ACQUITTEE
+Le stock est reconstitué
+(livraison réceptionnée)
+MettreAJour() — clôture
+et archive l'alerte
+CLOTUREE
+ACQUITTEE
+Le stock empire
+(rupture totale détectée)
+Déclenche une nouvelle alerte
+de niveau critique
+ACTIVE
+CLOTUREE
+Archivage confirmé
+Fin du cycle de l'alerte
+[Final]
+Explication détaillée :
+ ACTIVE : C'est l'état initial d'une alerte. Elle est créée automatiquement par le système dès que la méthode VerifierSeuil()
+de la classe Stock détecte que la quantité disponible est inférieure à QuantiteMinimale, ou que la date de péremption est
+dans les 30 prochains jours. L'alerte s'affiche en rouge sur le tableau de bord de tous les utilisateurs connectés.
+ ACQUITTEE : Un pharmacien ou un administrateur prend connaissance de l'alerte et clique sur 'Acquitter'. Cela signale que
+la situation est prise en charge (commande en cours, par exemple). L'alerte reste visible mais change de couleur (orange)
+pour indiquer qu'elle est suivie.
+ CLOTUREE : Une fois le stock reconstitué (réception d'une livraison), le système détecte automatiquement que la situation
+est résolue et clôture l'alerte. Elle est archivée dans l'historique mais n'est plus visible sur le tableau de bord actif.
+ Transition retour (ACQUITTEE → ACTIVE) : Si la situation empire (rupture totale) malgré l'acquittement, le système crée
+une nouvelle alerte de niveau supérieur, indiquant l'urgence d'une action immédiate.
+Synthèse des Diagrammes UML
+Diagramme
+Perspective
+Apport principal
+Cas d'Utilisation
+(Existant)
+Fonctionnelle
+(externe)
+Identifie les 3 acteurs et les 9 fonctions manuelles actuelles.
+Révèle l'absence totale d'automatisation.
+Diagramme de Classes
+(Existant)
+Structurelle
+(statique)
+Modélise 8 entités : Medicament, FicheStock, FicheVente,
+LigneVente, BonCommande, LigneCommande, Fournisseur, Utilisateur.
+Diagramme d'Activité
+(Existant)
+Comportementale
+(flux)
+Décrit le processus de vente en swimlanes (Patient,
+Pharmacien, Caisse, Resp. Admin). Révèle les goulots.
+Diagramme de Séquence
+(Existant)
+Comportementale
+(temporelle)
+Illustre les échanges chronologiques entre 5 acteurs
+lors d'un scénario de vente nominal.
+Diagramme d'Objets
+Structurelle
+(instance)
+Snapshot concret : vente de Paracétamol 500mg par
+pharm01 à Rakoto Jean le 30/03/2026.
+Diagramme État-Transition
+Etat_Alerte
+Comportementale
+(état)
+3 états (ACTIVE → ACQUITTEE → CLOTUREE) et 6 transitions.
+Modélise le cycle de vie complet d'une alerte automatique.
+Ces six diagrammes constituent le socle de l'analyse UML du mémoire. Les diagrammes de l'existant mettent en évidence
+les lacunes du système manuel et justifient la mise en place du système informatisé. Le diagramme d'objets et le diagramme
+d'état-transition complètent la modélisation du futur système en apportant des vues complémentaires indispensables à la
+conception de l'application Python/Flask.
+
+--- DIAGRAM_CLASS.pdf ---
+Medicament Stock
+IdMedicament IdStock 1               1--* Alerte "ETAT"
+NomMedicament 1 1--* IdMedicament Generer > IdAlerte Etat-Alerte
+Description Avoir            > QuantiteDisponible Type Active
+Dosage QuantiteMinimale Message Acquittée
+Forme Emplacement DateAlerte Cloturée
+1 DatePeremption DateMAJ Statut MettreAJour()
+PrixUnitaire MettreAJour() Declencher()
+SeuilMinimum VerifierSeuil() Acquitter()
+Statut "ETAT" ObtenirQuantité()
+Rechercher() Etat-Medicament "ETAT"
+VerifierPeremption() En Stock Etat-Commande
+EstEnRupture() Stock Faible Cree
+1 Rupture de Stock Validé
+Commandé Envoyée
+Reapprovisionné EnLivraison
+Concerner Proche Peremption Recue
+Ʌ      ˅    Perimé Cloturée
+Contenir Retiré MettreAJour()
+1 MettreAJour()
+Vente
+IdVente 1                         1 LigneVente Commande 1--*               1 Fournisseur
+IdUtilisateur Contenir > IdLigneVente IdCommande Peut recevoir IdFournisseur
+NomClient IdVente IdFournisseur NomFournisseur
+DateVente QuantiteVendue 1 DateCommande Adresse
+MontantTotal PrixUnitaireVente Contenir > DateLivraison Telephone
+CréerVente() Remise Statut Email
+CalculerTotal() CalculerSousTotal() MontantTotal Contacter()
+ImprimerRecu() PasserCommande() ObtenirCatalogue()
+Ʌ       1--* ValiderReception()
+Effectuer Annuler()
+1 LigneCommande
+Utilisateur IdLigneCommande 1--*
+IdUtilisateur 1                  1--* IdCommande
+NomUtilisateur Effectuer > QantiteCommandee
+PrenomUtilisateur PrixUnitaireCommande
+Login CalculerMontant()
+MDP 1
+Role
+SeConnecter()
+SeDeconnecter()
+--- DIAGRAM_USE_CASE.pdf ---
+<<include>>
+Rechercher medicament
+Gerer medicaments
+<<include>>
+Visualiser Tableau de Bord <<include>>
+       S'authentifier
+Effectuer une vente <<include>>
+Pharmacien <<include>>
+<<extend>>
+Imprimer recue
+consulter stock
+recevoir alertes de stock
+<<extend>>
+Verifier peremption
+mettre à jour stock
+<<include>>
+receptionner livraison livrer commande
+<<include>>
+Fournisseur
+gerer commandes <<extend>>
+passer commande 
+<<include>>
+gerer fournisseurs <<include>>
+Admin <<include>>
+generer rapports s'authentifier
+<<include>>
+gerer utilisateurs <<include>>recevoir recuerecevoir recue
+livrer commande
+--- UML_Gestion_Stock_Pharmacie.pdf ---
+DIAGRAMMES UML
+Gestion de Stock de Médicaments
+Pharmacie
+CONTENU DU DOCUMENT
+1. Diagramme de Cas d'Utilisation
+2. Diagramme de Classes
+3. Diagramme de Séquence — Vente
+4. Diagramme de Séquence — Commande Fournisseur
+5. Diagramme d'États-Transitions (Médicament)
+6. Diagramme d'États-Transitions (Commande)
+7. Diagramme d'Activités — Vente
+8. Diagramme d'Activités — Commande
+9. Diagramme de Composants
+10. Diagramme de Déploiement
+Projet de Soutenance — Système de Gestion de Stock Pharmaceutique
+1. Diagramme de Cas d'Utilisation
+Use Case Diagram — Gestion de Stock Pharmacie
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+Système de Gestion de Stock — Pharmacie
+Pharmacien
+Gestionnaire
+Admin
+Fournisseur
+Authentification
+Gérer médicaments
+Effectuer une vente
+Consulter le stock
+Alertes de stock
+Gérer commandes
+Générer rapports
+Gérer utilisateurs
+Rechercher médicament
+Mettre à jour stock
+Imprimer reçu
+Vérifier péremption
+Passer commande
+Réceptionner livraison
+Tableau de bord
+Gérer fournisseurs
+<<include>>
+<<include>>
+<<include>>
+<<include>>
+2. Diagramme de Classes
+Class Diagram — Structure des données du système
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+Medicament
+- idMedicament: int
+- nom: String
+- description: String
+- dosage: String
+- forme: String
+- datePeremption: Date
+- prixUnitaire: float
+- seuilMinimum: int
++ rechercher(): List
++ verifierPeremption(): bool
++ estEnRupture(): bool
+Stock
+- idStock: int
+- quantiteDisponible: int
+- quantiteMinimale: int
+- emplacement: String
+- dateMAJ: Date
++ mettreAJour(qty): void
++ verifierSeuil(): bool
++ obtenirQuantite(): int
+Fournisseur
+- idFournisseur: int
+- nom: String
+- adresse: String
+- telephone: String
+- email: String
++ contacter(): void
++ obtenirCatalogue(): List
+Vente
+- idVente: int
+- dateVente: Date
+- montantTotal: float
+- statut: String
++ creerVente(): void
++ calculerTotal(): float
++ imprimerRecu(): void
++ annuler(): void
+LigneVente
+- idLigne: int
+- quantite: int
+- prixUnitaire: float
+- remise: float
++ calculerSousTotal(): float
+Commande
+- idCommande: int
+- dateCommande: Date
+- dateLivraison: Date
+- statut: String
+- montantTotal: float
++ passerCommande(): void
++ validerReception(): void
++ annuler(): void
+LigneCommande
+- idLigne: int
+- quantiteCommandee: int
+- prixUnitaire: float
++ calculerMontant(): float
+Utilisateur
+- idUtilisateur: int
+- nom: String
+- prenom: String
+- login: String
+- motDePasse: String
+- role: String
++ seConnecter(): bool
++ seDeconnecter(): void
+Alerte
+- idAlerte: int
+- type: String
+- message: String
+- dateAlerte: Date
+- statut: String
++ declencher(): void
++ acquitter(): void
+1      *
+1   1..*
+1   1..*
+Légende:
+—— Association / Composition   - - - Dépendance
+1  Cardinalité un    *  Cardinalité plusieurs
+3. Diagramme de Séquence — Vente de Médicament
+Sequence Diagram — Processus de vente
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+Pharmacien
+Interface■UI
+Système■(Backend)
+Stock■Manager
+Base de■Données
+1: Scanner/Saisir médicament
+2: rechercherMedicament(nom)
+3: SELECT medicament WHERE nom=?
+4: Retourne données médicament
+5: Afficher médicament trouvé
+6: Saisir quantité vendue
+7: verifierStock(id, quantite)
+8: checkDisponibilite()
+9: SELECT quantite WHERE id=?
+10: qty=50 (disponible)
+11: stock OK
+12: confirmerVente()
+13: enregistrerVente(data)
+14: INSERT INTO vente ...
+15: mettreAJourStock(-qty)
+16: UPDATE stock SET qty=qty-?
+17: Succès enregistrement
+18: Imprimer reçu / Confirmer
+4. Diagramme de Séquence — Commande Fournisseur
+Sequence Diagram — Processus de commande fournisseur
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+Gestionnaire
+Interface■UI
+Système
+Fournisseur■(Externe)
+Base de■Données
+1: Consulter alertes stock faible
+2: getAlertes(type=STOCK_FAIBLE)
+3: SELECT alertes WHERE statut=ACTIF
+4: Liste 3 médicaments en rupture
+5: Afficher liste alertes
+6: Créer bon de commande
+7: creerCommande(lignes[])
+8: INSERT INTO commande ...
+9: idCommande=42 créé
+10: Commande #42 créée
+11: Valider & Envoyer commande
+12: envoyerCommande(42)
+13: sendOrder(bonDeCommande)
+14: Accusé réception
+15: UPDATE commande SET statut=ENVOYEE
+16: Livraison effectuée
+17: UPDATE stock, INSERT mouvement
+18: Stock mis à jour, alertes clôturées
+5. Diagramme d'États-Transitions — Médicament
+State Diagram — Cycle de vie d'un médicament
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+En Stock
+Stock Faible
+Rupture de Stock
+Commandé
+Réapprovisionné
+Proche Péremption
+Périmé
+Retiré
+qty < seuil minimum
+qty = 0
+Commande passée
+Livraison reçue
+qty > seuil
+Entrée stock
+date proche (30j)
+Date dépassée
+Retrait validé
+Destruction
+Légende des états:
+● Initial : entrée du médicament en stock
+■ Final : médicament détruit / archivé
+→ Transition déclenchée par condition/événement
+6. Diagramme d'États-Transitions — Commande
+State Diagram — Cycle de vie d'une commande fournisseur
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+Créée
+Validée
+Envoyée
+En Livraison
+Reçue
+Clôturée
+Annulée
+Litige
+Gestionnaire valide
+Envoi au fournisseur
+Fournisseur confirme
+Livraison réceptionnée
+Validation réception
+Refus / Erreur
+Non-conformité
+Résolution
+Annulation gestionnaire
+ Annulation envoyée
+7. Diagramme d'Activités — Processus de Vente
+Activity Diagram — Workflow de vente de médicament
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+Rechercher médicament
+Médicament trouvé ?
+Afficher disponibilité
+et prix
+Saisir quantité
+Stock suffisant ?
+Enregistrer vente
+Décrémenter stock
+Seuil minimum
+atteint ?
+Créer alerte
+stock faible
+Imprimer reçu
+Oui
+Oui
+Oui
+Non
+Afficher
+erreur
+Non
+Refuser
+vente
+Non
+Oui
+Oui
+Oui
+8. Diagramme d'Activités — Processus de Commande
+Activity Diagram — Workflow de commande fournisseur
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+Détecter stock faible
+(alerte automatique)
+Identifier médicaments
+à commander
+Sélectionner fournisseur
+Créer bon de commande
+Valider commande ?
+Envoyer au fournisseur
+Attendre livraison
+Réceptionner livraison
+Vérifier conformité ?
+Mettre à jour stock
+Clôturer commande
+et alertes
+Oui
+Oui
+Non
+Annuler
+commande
+Non-conforme
+Déclarer
+litige
+9. Diagramme de Composants
+Component Diagram — Architecture logicielle du système
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+<<component>>
+Interface■Utilisateur
+Frontend Web/Desktop
+<<component>>
+Module■Authentification
+Sécurité & Sessions
+<<component>>
+Module■Gestion Stock
+CRUD Médicaments
+<<component>>
+Module■Ventes
+Transactions POS
+<<component>>
+Module■Commandes
+Gestion Fournisseurs
+<<component>>
+Module■Alertes
+Notifications Auto
+<<component>>
+Module■Rapports
+Analytics & Stats
+<<component>>
+Couche■Accès Données
+ORM / DAO Layer
+<<component>>
+Base de■Données
+MySQL / PostgreSQL
+<<component>>
+API REST
+Endpoints /api/v1
+<<component>>
+Moteur■Alertes
+Scheduler CRON
+Architecture en couches:
+Couche 1 — Présentation: Interface Utilisateur
+Couche 2 — Logique métier: Modules (Auth, Stock, Ventes, Commandes, Alertes, Rapports)
+Couche 3 — Accès données: Couche DAO / ORM
+Couche 4 — Données: Base de données relationnelle (MySQL/PostgreSQL)
+- - -  Dépendance / Interface exposée entre composants
+10. Diagramme de Déploiement
+Deployment Diagram — Infrastructure physique du système
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+<<node>>
+Poste■Pharmacien
+Windows 10 / Linux
+<<node>>
+Serveur■Application
+Ubuntu Server 22.04
+<<node>>
+Serveur■Base de Données
+MySQL 8.0
+<<node>>
+Serveur■Web
+Nginx / Apache
+<<node>>
+Serveur■Emails / SMS
+SMTP / Twilio
+<<node>>
+Tablette /■Smartphone
+Android / iOS
+<<node>>
+Imprimante■Réseau
+Reçus / Rapports
+<<artifact>>
+App Desktop■(Electron/Qt)
+<<artifact>>
+Config.ini
+<<artifact>>
+Backend API■(Spring/Django)
+<<artifact>>
+application.jar
+<<artifact>>
+pharmacie_db■(MySQL)
+<<artifact>>
+backup.sql
+<<artifact>>
+App Web■(React/Angular)
+<<artifact>>
+App Mobile■(React Native)
+HTTPS/REST
+JDBC/TCP
+HTTPS
+Intranet LAN
+SMTP
+LAN/USB
+Légende:
+<<node>>  Nœud physique (machine, serveur, périphérique)
+<<artifact>>  Composant logiciel déployé sur le nœud
+→  Communication réseau avec protocole
+LAN: Réseau local interne pharmacie
+HTTPS/REST: Communication sécurisée
+JDBC: Connexion base de données
+Récapitulatif — Tous les Diagrammes UML
+Synthèse du projet de soutenance
+Système de Gestion de Stock - Pharmacie
+Diagrammes UML
+#
+Diagramme
+Type
+Objectif principal
+Priorité
+1
+Cas d'Utilisation
+Comportemental
+Périmètre fonctionnel & acteurs
+★★★
+2
+Classes
+Structurel
+Structure des données & relations
+★★★
+3
+Séquence — Vente
+Comportemental
+Interactions lors d'une vente
+★★★
+4
+Séquence — Commande
+Comportemental
+Interactions commande fournisseur
+★★★
+5
+États — Médicament
+Comportemental
+Cycle de vie d'un médicament
+★★★
+6
+États — Commande
+Comportemental
+Cycle de vie d'une commande
+★★★
+7
+Activités — Vente
+Comportemental
+Flux du processus de vente
+★★★
+8
+Activités — Commande
+Comportemental
+Flux du processus de commande
+★★★
+9
+Composants
+Structurel
+Architecture logicielle modulaire
+★★■
+10
+Déploiement
+Structurel
+Infrastructure physique du système
+★★■
+■ Diagrammes Structurels (3)
+Classes  Composants  Déploiement
+■ Diagrammes Comportementaux (7)
+Use Case  Séquence  États  Activités
+■ Acteurs du système (4)
+Pharmacien  Gestionnaire  Admin  Fournisseur
+■ Entités principales (9)
+Medicament  Stock  Vente  Commande  Alerte...
+Conseils pour la soutenance:
+1. Commencer par le Diagramme de Cas d'Utilisation pour présenter le périmètre du système
+2. Présenter le Diagramme de Classes comme pivot central de l'architecture de données
+3. Utiliser les Diagrammes de Séquence pour expliquer les processus métier importants
+4. Montrer les Diagrammes d'États pour illustrer le cycle de vie des entités clés
+5. Conclure avec les Diagrammes de Composants et Déploiement pour l'architecture technique
+
+--- UML_Pharmacie_Explicatif.pdf ---
+Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 1 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+DOCUMENT EXPLICATIF 
+Diagrammes UML 
+Gestion de Stock de Medicaments — Pharmacie 
+Contenu : 10 Diagrammes UML expliques en detail 
+Use Case  |  Classes  |  Sequence  |  Etats  |  Activites  |  Composants  |  Deploiement 
+ 
+ 
+Projet Systeme de Gestion de Stock Pharmaceutique 
+Type Document de conception et d'analyse UML 
+Methode UML 2.5 — Unified Modeling Language 
+Diagrammes 10 diagrammes (7 comportementaux + 3 structurels) 
+Acteurs Pharmacien, Gestionnaire, Admin, Fournisseur 
+Annee 2025 — Projet de Soutenance 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 2 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+Table des Matieres 
+ 
+ 
+ 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 3 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+Introduction Generale 
+ 
+ 
+Ce document presente et explique en detail les 10 diagrammes UML elabores pour le projet de Systeme 
+de Gestion de Stock de Medicaments d'une pharmacie. Chaque diagramme est analyse, decortique et 
+commente afin de faciliter la comprehension du systeme lors de la soutenance. 
+ 
+Contexte du Projet 
+La pharmacie est un etablissement de sante dont la gestion du stock de medicaments est critique. Un 
+systeme numerique adapte permet de : 
+• Suivre en temps reel les quantites disponibles de chaque medicament 
+• Alerter automatiquement lorsqu'un seuil minimum est atteint 
+• Gerer les commandes aupres des fournisseurs 
+• Assurer la tracabilite des ventes et des mouvements de stock 
+• Prevenir la distribution de medicaments perimes 
+• Generer des rapports et statistiques pour la direction 
+ 
+Les 4 Acteurs du Systeme 
+ 
+Acteur Role Principal Responsabilites 
+Pharmacien Gestion quotidienne du comptoir Ventes, verification stock, alertes 
+Gestionnaire Gestion des approvisionnements Commandes, fournisseurs, 
+receptions 
+Administrateur Administration du systeme Utilisateurs, configuration, rapports 
+Fournisseur Partenaire externe Reception commandes, livraisons 
+ 
+Vue d'Ensemble des Diagrammes 
+ 
+N° Diagramme Type UML Objectif Principal 
+1 Cas d'Utilisation Comportemental Perimetre fonctionnel & acteurs 
+2 Classes Structurel Structure des donnees & relations 
+3 Sequence — Vente Comportemental Interactions lors d'une vente 
+4 Sequence — Commande Comportemental Interactions commande 
+fournisseur 
+5 Etats — Medicament Comportemental Cycle de vie d'un medicament 
+6 Etats — Commande Comportemental Cycle de vie d'une commande 
+7 Activites — Vente Comportemental Flux du processus de vente 
+8 Activites — Commande Comportemental Flux du processus de commande 
+9 Composants Structurel Architecture logicielle modulaire Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 4 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+10 Deploiement Structurel Infrastructure physique du 
+systeme 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 5 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+1. Diagramme de Cas d'Utilisation 
+ 
+ 
+Objectif du diagramme 
+Le diagramme de cas d'utilisation (Use Case Diagram) definit le PERIMETRE FONCTIONNEL du 
+systeme. 
+Il repond a la question : QUI fait QUOI dans le systeme ? 
+Il identifie les acteurs, leurs interactions avec le systeme et les fonctionnalites offertes.  
+ 
+Description des Elements 
+Les Acteurs (personnages exterieurs) 
+Un acteur represente toute entite externe qui interagit avec le systeme. Dans ce projet : 
+• Pharmacien — L'utilisateur principal au comptoir, effectue les ventes quotidiennes 
+• Gestionnaire — Gere les stocks et les relations avec les fournisseurs 
+• Admin — Administre le systeme, les comptes utilisateurs et les configurations 
+• Fournisseur — Acteur externe qui recoit les commandes et effectue les livraisons 
+ 
+Les Cas d'Utilisation (ellipses) 
+Chaque ellipse represente une fonctionnalite du systeme accessible par un ou plusieurs acteurs : 
+Cas d'Utilisation Acteur(s) Description 
+Authentification Tous Connexion securisee avec 
+login/mot de passe 
+Gerer medicaments Pharmacien, 
+Gestionnaire 
+CRUD complet : ajouter, modifier, 
+supprimer medicaments 
+Effectuer une vente Pharmacien Enregistrer une transaction de 
+vente au comptoir 
+Consulter le stock Pharmacien, 
+Gestionnaire 
+Visualiser les quantites disponibles 
+en temps reel 
+Alertes de stock Pharmacien, 
+Gestionnaire 
+Recevoir des notifications de stock 
+faible/rupture 
+Gerer commandes Gestionnaire Creer, envoyer, suivre les 
+commandes fournisseurs 
+Generer rapports Admin, Gestionnaire Statistiques ventes, stock, 
+performances 
+Gerer utilisateurs Admin Creer et gerer les comptes du 
+personnel 
+Tableau de bord Tous Vue synthetique des indicateurs 
+cles (KPI) 
+Passer commande Gestionnaire Creer un bon de commande vers 
+un fournisseur 
+Receptionner livraison Gestionnaire Valider une livraison et mettre a 
+jour le stock 
+Vérifier peremption Pharmacien Controler les dates de peremption 
+des medicaments Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 6 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+ 
+Relations <<include>> et <<extend>> 
+Ces relations entre cas d'utilisation sont importantes : 
+• undefined : La relation d'inclusion signifie qu'un cas d'utilisation INCLUT OBLIGATOIREMENT un 
+autre. Par exemple : 'Effectuer une vente' inclut TOUJOURS 'Authentification'. C'est une dependance 
+obligatoire. 
+• undefined : La relation d'extension signifie qu'un cas peut OPTIONNELLEMENT etendre un autre. 
+Par exemple : 'Imprimer recu' peut etendre 'Effectuer une vente' selon les besoins. 
+ 
+Conseils de Soutenance 
+>> Commencez par situer les acteurs : qui est interne / externe au systeme. 
+>> Expliquez la frontiere du systeme (le rectangle) : ce qui est DANS le systeme vs ce qui est en 
+dehors. 
+>> Insistez sur les relations <<include>> car elles montrent les dependances metier obligatoires.  
+>> Montrez que l'authentification est transversale a presque tous les cas d'utilisation.  
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 7 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+2. Diagramme de Classes 
+ 
+ 
+Objectif du diagramme 
+Le diagramme de classes est le DIAGRAMME CENTRAL de toute conception orientee objet. 
+Il repond a la question : QUELLES DONNEES le systeme manipule-t-il et comment sont-elles liees 
+? 
+Il definit la structure statique : classes, attributs, methodes et associations. 
+ 
+Description des 9 Classes 
+ 
+Medicament 
+Entite principale representant un medicament en pharmacie. 
+Attributs Detail 
+idMedicament (int) Identifiant unique 
+nom (String) Denomination commune internationale 
+dosage (String) Ex: 500mg, 1g 
+forme (String) Comprimes, sirop, injectable 
+datePeremption 
+(Date) Date limite d'utilisation 
+prixUnitaire (float) Prix de vente unitaire 
+seuilMinimum (int) Quantite declenchant l'alerte 
+Methodes Description 
+rechercher()() Retrouver un medicament par nom ou code 
+verifierPeremption()() Retourne true si medicament expire 
+estEnRupture()() Retourne true si quantite = 0 
+ 
+Stock 
+Gere la quantite physique disponible d'un medicament en pharmacie. 
+Attributs Detail 
+idStock (int) Identifiant unique du stock 
+quantiteDisponible 
+(int) Nombre d'unites en rayon 
+quantiteMinimale 
+(int) Seuil d'alerte personnalise 
+emplacement 
+(String) Localisation dans la pharmacie 
+dateMAJ (Date) Derniere mise a jour du stock 
+Methodes Description Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 8 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+mettreAJour(qty)() Increment ou decrement la quantite 
+verifierSeuil()() Teste si quantite < quantiteMinimale 
+obtenirQuantite()() Retourne la quantite actuelle 
+ 
+Vente 
+Enregistre chaque transaction de vente effectuee au comptoir. 
+Attributs Detail 
+idVente (int) Identifiant unique 
+dateVente (Date) Horodatage de la transaction 
+montantTotal 
+(float) Somme totale de la vente 
+statut (String) CONFIRMEE, ANNULEE 
+Methodes Description 
+creerVente()() Initialise une nouvelle transaction 
+calculerTotal()() Somme des lignes de vente 
+imprimerRecu()() Genere le ticket de caisse 
+annuler()() Annule et restore le stock 
+ 
+LigneVente 
+Represente un article dans une vente (medicament + quantite). 
+Attributs Detail 
+idLigne (int)  
+quantite (int) Nombre d'unites vendues 
+prixUnitaire (float) Prix au moment de la vente 
+remise (float) Pourcentage de remise applique 
+Methodes Description 
+calculerSousTotal()() prix * quantite * (1 - remise/100) 
+ 
+Commande 
+Bon de commande envoye a un fournisseur pour reapprovisionner le stock. 
+Attributs Detail 
+idCommande (int)  
+dateCommande 
+(Date) Date de creation 
+dateLivraison (Date) Date prevue de reception 
+statut (String) CREEE, VALIDEE, ENVOYEE, RECUE, CLOTUREE 
+montantTotal (float)  
+Methodes Description Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 9 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+passerCommande()() Finalise et envoie la commande 
+validerReception()() Confirme la livraison 
+annuler()() Annule la commande 
+ 
+Fournisseur 
+Partenaire commercial qui approvisionne la pharmacie en medicaments. 
+Attributs Detail 
+idFournisseur (int)  
+nom (String) Raison sociale 
+adresse (String)  
+telephone (String)  
+email (String)  
+Methodes Description 
+contacter()() Envoie email/SMS au fournisseur 
+obtenirCatalogue()() Recupere la liste des produits disponibles 
+ 
+Utilisateur 
+Compte utilisateur du systeme (Pharmacien, Gestionnaire ou Admin). 
+Attributs Detail 
+idUtilisateur (int)  
+nom, prenom 
+(String)  
+login (String) Identifiant de connexion 
+motDePasse 
+(String) Stocke en hash (bcrypt) 
+role (String) PHARMACIEN, GESTIONNAIRE, ADMIN 
+Methodes Description 
+seConnecter()() Verifie credentials, retourne token 
+seDeconnecter()() Invalide la session 
+ 
+Alerte 
+Notification automatique generee par le systeme. 
+Attributs Detail 
+idAlerte (int)  
+type (String) STOCK_FAIBLE, RUPTURE, PEREMPTION 
+message 
+(String) Description de l'alerte 
+dateAlerte 
+(Date) Horodatage Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 10 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+statut (String) ACTIVE, ACQUITTEE, CLOTUREE 
+Methodes Description 
+declencher()() Cree et diffuse l'alerte 
+acquitter()() Marque l'alerte comme prise en compte 
+ 
+Associations et Cardinalites 
+Les relations entre classes definissent comment les objets sont lies les uns aux autres : 
+• Medicament 1 — * Stock : Un medicament peut avoir plusieurs entrees de stock (plusieurs lots) 
+• Vente 1 — 1..* LigneVente : Une vente contient au moins une ligne de detail 
+• Commande 1 — 1..* LigneCommande : Une commande contient au moins un medicament 
+commande 
+• Utilisateur 1 — * Vente : Un pharmacien peut effectuer plusieurs ventes 
+• Fournisseur 1 — * Commande : Un fournisseur peut recevoir plusieurs commandes 
+• Stock 1 — * Alerte : Un stock faible peut generer plusieurs alertes 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 11 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+3. Diagramme de Sequence — Processus de Vente 
+ 
+ 
+Objectif du diagramme 
+Le diagramme de sequence montre les INTERACTIONS DANS LE TEMPS entre 
+objets/composants. 
+Il repond a la question : DANS QUEL ORDRE les messages s'echangent-ils pour realiser une 
+vente ? 
+Les lifelines (barres verticales pointillees) representent les participants actifs. 
+ 
+Participants (Lifelines) 
+• Pharmacien — L'utilisateur humain qui initie la vente 
+• Interface UI — L'ecran / l'application (frontend) 
+• Systeme Backend — La logique metier cote serveur 
+• Stock Manager — Le composant charge de gerer les stocks 
+• Base de Donnees — Le systeme de stockage persistant 
+ 
+Analyse Pas-a-Pas des 18 Messages 
+ 
+N° Message De → Vers Explication 
+1 Scanner/Saisir medicament Pharmacien → UI Le pharmacien scanne le 
+code-barres ou saisit le nom 
+2 rechercherMedicament(nom) UI → Systeme Appel API de recherche avec 
+le nom du medicament 
+3 SELECT medicament 
+WHERE nom=? Systeme → BDD Requete SQL pour trouver le 
+medicament 
+4 Retourne donnees 
+medicament BDD → Systeme La BDD retourne les 
+informations du medicament 
+5 Afficher medicament trouve Systeme → UI L'interface affiche nom, prix, 
+disponibilite 
+6 Saisir quantite vendue Pharmacien → UI Le pharmacien entre la 
+quantite desiree par le client 
+7 verifierStock(id, quantite) UI → Systeme Verification si le stock est 
+suffisant 
+8 checkDisponibilite() Systeme → StockManager Le systeme interroge le 
+gestionnaire de stock 
+9 SELECT quantite WHERE 
+id=? StockManager → BDD Requete pour connaitre la 
+quantite disponible 
+10 qty=50 (disponible) BDD → StockManager La BDD retourne la quantite 
+actuelle 
+11 stock OK StockManager → Systeme Confirmation : stock suffisant 
+pour la vente 
+12 confirmerVente() UI → Systeme Le pharmacien confirme la 
+transaction Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 12 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+13 enregistrerVente(data) Systeme → BDD Insertion de la vente en base 
+de donnees 
+14 INSERT INTO vente ... Systeme → BDD Creation de la ligne de vente 
+en BDD 
+15 mettreAJourStock(-qty) Systeme → StockManager Decrementation du stock de la 
+quantite vendue 
+16 UPDATE stock SET qty=qty-
+? StockManager → BDD Mise a jour effective du stock 
+en BDD 
+17 Succes enregistrement BDD → Systeme Confirmation de l'ecriture en 
+base 
+18 Imprimer recu / Confirmer Systeme → UI Affichage du confirmation et 
+impression du ticket 
+ 
+Points Importants 
+>> Messages synchrones (fleches pleines) : l'emetteur attend la reponse avant de continuer.  
+>> Messages de retour (fleches pointillees) : reponses aux appels precedents.  
+>> Les 'boites d'activation' sur les lifelines montrent la periode ou l'objet est acti f. 
+>> La transaction est ATOMIQUE : si une etape echoue, tout est annule (rollback).  
+ 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 13 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+4. Diagramme de Sequence — Commande Fournisseur 
+ 
+ 
+Objectif du diagramme 
+Ce diagramme modelise le flux de commande : de la detection du stock faible jusqu'a la reception.  
+Il implique un acteur EXTERNE (Fournisseur) ce qui introduit un delai et une communication 
+asynchrone. 
+ 
+Les 18 Messages Expliques 
+• Messages 1-5 : Detection et affichage des alertes de stock faible en cours 
+• Messages 6-10 : Creation du bon de commande avec les medicaments deficitaires 
+• Messages 11-14 : Envoi de la commande au fournisseur et accusé de reception 
+• Messages 15-18 : Reception de la livraison et mise a jour du stock 
+ 
+Difference avec le Diagramme de Vente 
+Contrairement a la vente qui est immediat et synchrone, le processus de commande introduit : 
+• Un delai d'attente entre l'envoi et la reception (jours ou semaines) 
+• Un acteur externe (Fournisseur) hors du controle du systeme 
+• Un processus de verification de conformite a la reception 
+• La possibilite de litiges en cas de livraison non-conforme 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 14 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+5 & 6. Diagrammes d'Etats-Transitions 
+ 
+ 
+Objectif du diagramme 
+Le diagramme d'etats-transitions modelise le CYCLE DE VIE d'un objet specifique. 
+Il repond a : Dans quels ETATS peut se trouver un objet ? Quels EVENEMENTS le font changer 
+d'etat ? 
+C'est essentiel pour comprendre comment evolue un medicament ou une commande dans le 
+temps. 
+ 
+5a. Cycle de Vie d'un Medicament (7 etats) 
+ 
+Etat Signification Transition(s) vers cet etat 
+En Stock Etat normal — quantite au-dessus du 
+seuil 
+Depuis 'Reapprovisionne' ou 
+'Commandé' apres livraison 
+Stock Faible Quantite < seuil minimum — alerte 
+declenchee 
+Depuis 'En Stock' quand qty < 
+seuilMinimum 
+Rupture de Stock Quantite = 0 — vente impossible Depuis 'Stock Faible' quand qty = 0 
+Commande Commande passee au fournisseur Depuis 'Rupture' ou 'Stock Faible' 
+apres commande 
+Reapprovisionne Livraison recue, stock restaure Depuis 'Commande' apres reception 
+livraison 
+Proche Peremption Date d'expiration dans moins de 30 
+jours 
+Depuis n'importe quel etat stock si 
+date proche 
+Perime Date de peremption depassee Depuis 'Proche Peremption' a la date 
+limite 
+Retire Medicament retire de la vente Depuis 'Perime' apres validation du 
+retrait 
+ 
+5b. Cycle de Vie d'une Commande (8 etats) 
+ 
+Etat Signification Declencheur / Transition 
+Creee Bon de commande initialise par le 
+gestionnaire 
+Creation manuelle apres alerte stock 
+faible 
+Validee Commande verifiee et approuvee par 
+le responsable 
+Validation par le gestionnaire ou 
+directeur 
+Envoyee Commande transmise au fournisseur Envoi email / EDI vers le fournisseur 
+En Livraison Fournisseur a confirme et expedie Accusé de reception du fournisseur 
+Recue Livraison physiquement arrivee en 
+pharmacie Reception par le gestionnaire 
+Cloturee Commande traitee, stock mis a jour Validation de conformite de la 
+livraison Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 15 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+Annulee Commande annulee avant livraison Annulation volontaire ou refus 
+fournisseur 
+Litige Non-conformite detectee a la 
+reception Ecart entre commande et livraison 
+ 
+Notation UML des Etats 
+● (cercle plein noir) = Etat initial — point de depart obligatoire 
+■ (cercle plein avec anneau) = Etat final — point d'arrivee (fin de cycle) 
+Rectangles arrondis = Etats intermediaires nommes 
+Fleches avec labels = Transitions declenchees par evenement ou condition [garde]  
+Les conditions sont notees entre crochets : [qty = 0], [date depassee]... 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 16 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+7 & 8. Diagrammes d'Activites 
+ 
+ 
+Objectif du diagramme 
+Le diagramme d'activites decrit le FLUX DE TRAVAIL (workflow) d'un processus metier.  
+Il repond a : COMMENT se deroule une vente ou une commande etape par etape ?  
+C'est l'equivalent d'un organigramme oriente objet, avec parallélisme et decisions.  
+ 
+7a. Flux de Vente — Analyse Detaillee 
+Ce diagramme modelise le processus complet d'une vente au comptoir : 
+ 
+Etape / Activite Type de Noeud Explication 
+Rechercher medicament Action Le pharmacien cherche par nom 
+ou code-barres 
+Medicament trouve ? Decision (losange) Bifurcation : medicament existe 
+en base ou pas 
+Afficher disponibilite et prix Action Montre la fiche complete du 
+medicament 
+Saisir quantite Action Le pharmacien entre la quantite 
+demandee 
+Stock suffisant ? Decision (losange) Verifie si quantite disponible >= 
+quantite demandee 
+Enregistrer vente Action Cree la transaction en base de 
+donnees 
+Decrementer stock Action automatique Soustrait la quantite vendue du 
+stock 
+Seuil minimum atteint ? Decision (losange) Teste si le nouveau stock < 
+seuilMinimum 
+Creer alerte stock faible Action automatique Genere une notification pour le 
+gestionnaire 
+Imprimer recu Action finale Imprime ou affiche le ticket de 
+caisse 
+Afficher erreur Action alternative Message d'erreur si medicament 
+introuvable 
+Refuser vente Action alternative Informe que le stock est 
+insuffisant 
+ 
+7b. Flux de Commande — Analyse Detaillee 
+Ce processus est plus complexe car il implique un acteur externe et des etapes asynchrones : 
+1. Detecter stock faible (alerte automatique) — Le systeme surveille en continu les seuils 
+2. Identifier medicaments a commander — Liste des produits en deficit 
+3. Selectionner fournisseur — Choisir le fournisseur le plus adapte 
+4. Creer bon de commande — Saisir les quantites souhaitees 
+5. Valider commande ? — Decision : envoyer ou annuler Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 17 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+6. Envoyer au fournisseur — Transmission electronique du bon 
+7. Attendre livraison — Periode asynchrone (hors systeme) 
+8. Receptionner livraison — Arrivee physique des medicaments 
+9. Verifier conformite ? — Comparer livraison reelle vs commande 
+10. Mettre a jour stock — Incrementer les quantites recues 
+11. Cloturer commande et alertes — Marquer comme terminee 
+ 
+Symboles UML des Activites 
+• Cercle noir plein = Debut (noeud initial) 
+• Cercle avec anneau = Fin (noeud final) 
+• Rectangles arrondis = Actions / Activites 
+• Losanges = Decisions (bifurcations avec conditions) 
+• Barres epaisses = Parallelisme (fork/join) 
+• Fleches = Flux de controle entre activites 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 18 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+9. Diagramme de Composants 
+ 
+ 
+Objectif du diagramme 
+Le diagramme de composants modelise l'ARCHITECTURE LOGICIELLE en blocs fonctionnels.  
+Il repond a : Comment le code est-il organise en modules ? Quelles sont les dependances ? 
+C'est la vue architecturale du systeme, independante de l'infrastructure physique.  
+ 
+Architecture en 4 Couches 
+Le systeme est organise selon une architecture en couches (Layered Architecture) : 
+ 
+Couche Composants Technologie Role 
+1 — 
+Presentation Interface Utilisateur Electron, Qt, ou Web 
+(React) 
+Ce que l'utilisateur voit et 
+utilise directement 
+2 — Metier 
+Auth, Stock, Ventes, 
+Commandes, Alertes, 
+Rapports 
+Spring Boot / Django / 
+Node.js 
+Contient toute la logique 
+metier de l'application 
+3 — Acces 
+Donnees Couche DAO / ORM Hibernate / SQLAlchemy 
+/ Sequelize 
+Abstraction pour acceder a la 
+base de donnees 
+4 — 
+Donnees Base de Donnees MySQL 8.0 / 
+PostgreSQL 15 
+Stockage persistant de toutes 
+les donnees 
+ 
+Les 11 Composants Detailles 
+Interface Utilisateur 
+Frontend de l'application (Web, Desktop ou hybride). Gere l'affichage des ecrans, la saisie des donnees et 
+la navigation entre modules. 
+Module Authentification 
+Gere la securite des acces : connexion, deconnexion, gestion des sessions, chiffrement des mots de 
+passe (bcrypt), controle des roles (RBAC). 
+Module Gestion Stock 
+CRUD complet sur les medicaments et les stocks. Surveillance automatique des seuils. Interface avec le 
+module d'alertes. 
+Module Ventes 
+Gere les transactions POS (Point of Sale). Enregistre les ventes, calcule les totaux, genere les reçus, met 
+a jour le stock en temps reel. 
+Module Commandes 
+Gestion complete du cycle commande : creation des bons, envoi aux fournisseurs, suivi des livraisons, 
+reception et validation. 
+Module Alertes 
+Moteur de notifications automatiques. Surveille les seuils de stock, les dates de peremption. Envoie des 
+alertes par email, SMS ou notification dans l'application. Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 19 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+Module Rapports 
+Generateur d'analytics et statistiques : ventes par periode, rotations de stock, performances fournisseurs, 
+CA journalier/mensuel. 
+API REST 
+Points d'entree standardises (endpoints /api/v1) pour tous les modules. Gere la serialisation JSON et les 
+codes HTTP. 
+Couche Acces Donnees 
+Abstraction ORM/DAO qui isole la logique metier du systeme de base de donnees. Facilite les 
+changements de SGBD. 
+Base de Donnees 
+Systeme de persistance relationnel (MySQL/PostgreSQL). Stocke toutes les entites : medicaments, 
+stocks, ventes, commandes, utilisateurs. 
+Moteur Alertes CRON 
+Processus planifie (scheduler) qui s'execute periodiquement pour verifier les seuils et les peremptions, 
+meme sans action utilisateur. 
+Principe de l'Architecture en Couches 
+>> Chaque couche ne communique QU'AVEC la couche adjacente. 
+>> L'Interface Utilisateur ne touche JAMAIS directement la Base de Donnees. 
+>> La Couche DAO peut etre remplacee sans modifier la logique metier. 
+>> Cette architecture facilite les tests unitaires et la maintenance. 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 20 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+10. Diagramme de Deploiement 
+ 
+ 
+Objectif du diagramme 
+Le diagramme de deploiement modelise l'INFRASTRUCTURE PHYSIQUE du systeme.  
+Il repond a : Sur quelles MACHINES tourne le logiciel ? Comment communiquent -elles ? 
+C'est la vue 'infrastructure' : noeuds materiels, artefacts logiciels et protocols reseau.  
+ 
+Les 7 Noeuds (Machines) du Systeme 
+ 
+Noeud OS / Materiel Artefacts Deployes 
+Poste Pharmacien Windows 10 / Linux Application Desktop (Electron/Qt), Config.ini 
+Serveur Application Ubuntu Server 22.04 Backend API (Spring Boot/Django), application.jar 
+Serveur Base de 
+Donnees 
+MySQL 8.0 / 
+PostgreSQL pharmacie_db (schema), backup.sql (backups) 
+Serveur Web Nginx / Apache Reverse proxy, SSL/TLS, Application Web 
+(React/Angular) 
+Serveur Emails / SMS SMTP / Twilio API Service d'envoi notifications et alertes 
+Tablette / 
+Smartphone Android / iOS Application Mobile (React Native) — acces 
+mobilite 
+Imprimante Reseau Protocole LAN/USB Reçus de caisse, rapports de stock imprimes 
+ 
+Protocoles de Communication 
+• HTTPS/REST : Communication securisee entre clients (navigateur, mobile) et serveur web. Donnees 
+chiffrees avec TLS 1.3. 
+• JDBC/TCP : Connexion interne entre le serveur d'application et la base de donnees. Protocole bas 
+niveau performant. 
+• Intranet LAN : Reseau local interne de la pharmacie connectant le poste pharmacien, serveur et 
+imprimante. 
+• SMTP/API : Le serveur application communique avec le service email (SMTP) ou SMS (Twilio) pour 
+les alertes. 
+• LAN/USB : Connexion de l'imprimante reseau au serveur ou directement en USB au poste 
+pharmacien. 
+ 
+Distinction Composant vs Deploiement 
+Diagramme de Composants Diagramme de Deploiement 
+Vue logicielle / architecturale Vue physique / infrastructure 
+Montre les modules de code Montre les machines et serveurs 
+Dependances entre composants logiciels Connexions reseau entre noeuds 
+Independant de l'infrastructure Specifique a l'environnement cible 
+  Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 21 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+Synthese et Conseils de Soutenance 
+ 
+ 
+Tableau de Bord : Les 10 Diagrammes en Resume 
+ 
+N° Diagramme Type Priorite Message Cle a Retenir 
+1 Cas d'Utilisation Comportemental ★★★ Perimetre : 4 acteurs, 15 
+fonctionnalites 
+2 Classes Structurel ★★★ 9 classes, pivot de toute 
+l'architecture donnees 
+3 Sequence — Vente Comportemental ★★★ 18 messages, transaction 
+atomique BDD 
+4 Sequence — Commande Comportemental ★★★ Acteur externe + processus 
+asynchrone 
+5 Etats — Medicament Comportemental ★★★ 7 etats : En Stock → Perime 
+→ Retire 
+6 Etats — Commande Comportemental ★★★ 8 etats : Creee → Cloturee 
+ou Litige 
+7 Activites — Vente Comportemental ★★★ Decisions : medicament?, 
+stock?, seuil? 
+8 Activites — Commande Comportemental ★★★ Workflow metier avec 
+conformite livraison 
+9 Composants Structurel ★★☆ 4 couches : UI, Metier, DAO, 
+Donnees 
+10 Deploiement Structurel ★★☆ 7 noeuds : postes, serveurs, 
+protocoles 
+ 
+Ordre de Presentation Recommande 
+12. Commencer par le Diagramme de Cas d'Utilisation : presentez les acteurs et le perimetre du 
+systeme. Posez la question : 'Qui utilise le systeme et pour faire quoi ?' 
+13. Presenter le Diagramme de Classes : c'est le coeur de la conception. Expliquez chaque entite et 
+les relations entre elles. 
+14. Illustrer avec les Diagrammes de Sequence : montrez un processus concret (la vente) pour 
+prouver que votre conception est coherente avec les besoins. 
+15. Montrer les Diagrammes d'Etats : expliquez le cycle de vie des entites cles (medicament, 
+commande). 
+16. Conclure avec Composants et Deploiement : montrez l'architecture technique et l'infrastructure de 
+production. 
+ 
+Questions Frequentes en Soutenance 
+Q: Pourquoi utiliser UML ? >> Pour standardiser la communication entre developpeurs, clients et 
+evaluateurs. 
+Q: Quelle est la difference entre Sequence et Activites ? >> Sequence = interactions entre 
+OBJETS dans le temps. Activites = flux d'un PROCESSUS metier. 
+Q: Pourquoi separer Etats Medicament et Etats Commande ? >> Car ce sont deux entites avec 
+des cycles de vie independants et differents. Document Explicatif UML — Gestion de Stock Pharmacie     |     Systeme Pharmaceutique 
+Page 22 sur 22     |     UML 2.5 — Gestion de Stock Pharmaceutique — 2025 
+Q: Comment gerer la peremption en temps reel ? >> Par un processus CRON (planifie) qui verifie 
+chaque nuit les dates de peremption. 
+Q: Comment securiser les acces ? >> Module Authentification avec JWT, hashage bcrypt, controle 
+des roles (RBAC). 
+Q: Quelle est la difference entre Stock et Medicament ? >> Medicament = description du produit. 
+Stock = quantite disponible d'un medicament specifique. 
+ 
+Glossaire UML Rapide 
+Acteur : Entite externe qui interagit avec le systeme (personne, systeme tiers).  
+Cas d'utilisation : Fonctionnalite du systeme vue depuis l'acteur. 
+Classe : Description d'un type d'objet (attributs + methodes). 
+Association : Lien entre deux classes (les objets peuvent se connaitre). 
+Cardinalite : Nombre d'objets impliques dans une association (1, *, 0..1, 1..*).  
+Lifeline : Barre verticale dans un diagramme de sequence representant un participant.  
+Noeud : Machine physique dans un diagramme de deploiement. 
+Artefact : Fichier logiciel (jar, exe, sql) deploye sur un noeud. 
+Etat : Situation stable d'un objet entre deux transitions. 
+Transition : Changement d'etat declenche par un evenement ou une condition.  
+ 

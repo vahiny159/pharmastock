@@ -1,123 +1,215 @@
 {% extends "layout.html" %}
 {% block content %}
 
-<!-- Titre -->
-<h1 class="mb-4">
-    <i class="fas fa-chart-line"></i> Dashboard
-</h1>
+<!-- ===== EN-TÊTE ===== -->
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Vue d'ensemble de votre stock de médicaments</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <a href="/ajouter" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Ajouter
+        </a>
+        <a href="/vente" class="btn btn-success">
+            <i class="fas fa-shopping-cart"></i> Nouvelle vente
+        </a>
+    </div>
+</div>
 
-<!-- Cartes statistiques rapides -->
+<!-- ===== STAT CARDS ===== -->
 <div class="row mb-4">
 
-    <div class="col-md-3">
-        <div class="small-box bg-primary">
-            <div class="inner">
-                <h3>{{ medicaments|length }}</h3>
-                <p>Total Médicaments</p>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <a href="/produits" class="stat-card">
+            <div class="stat-icon" style="background:#eef2ff;">
+                <i class="fas fa-pills" style="color:#4f46e5;"></i>
             </div>
-            <div class="icon">
-                <i class="fas fa-pills"></i>
+            <div>
+                <div class="stat-value" style="color:#4f46e5;">{{ medicaments|length }}</div>
+                <div class="stat-label">Médicaments</div>
+                <div class="stat-sub" style="color:#4f46e5;"><i class="fas fa-arrow-right"></i> Voir la liste</div>
             </div>
-            <a href="/produits" class="small-box-footer">Voir tous <i class="fas fa-arrow-circle-right"></i></a>
+        </a>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <a href="/alertes" class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7;">
+                <i class="fas fa-exclamation-triangle" style="color:#d97706;"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="color:#d97706;">{{ stock_labels|length }}</div>
+                <div class="stat-label">Stocks faibles</div>
+                <div class="stat-sub" style="color:#d97706;"><i class="fas fa-bell"></i> Voir alertes</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <a href="/alertes" class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2;">
+                <i class="fas fa-clock" style="color:#dc2626;"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="color:#dc2626;">{{ expiration_labels|length }}</div>
+                <div class="stat-label">Proches péremption</div>
+                <div class="stat-sub" style="color:#dc2626;"><i class="fas fa-hourglass-end"></i> Vérifier</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <a href="/historique-ventes" class="stat-card">
+            <div class="stat-icon" style="background:#d1fae5;">
+                <i class="fas fa-cash-register" style="color:#059669;"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="color:#059669; font-size:1.15rem;">{{ "{:,.0f}".format(total_ventes_jour) }} Ar</div>
+                <div class="stat-label">Ventes du jour</div>
+                <div class="stat-sub" style="color:#059669;"><i class="fas fa-receipt"></i> Historique</div>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+<!-- ===== GRAPHIQUES ===== -->
+<div class="row mb-4">
+
+    <!-- Donut formes -->
+    <div class="col-md-5 mb-3">
+        <div class="card-ps h-100">
+            <div class="card-head">
+                <i class="fas fa-chart-pie" style="color:#4f46e5;"></i>
+                Répartition des formes
+            </div>
+            <div class="card-bod" style="display:flex; align-items:center; justify-content:center; min-height:230px;">
+                {% if formes_labels|length > 0 %}
+                    <canvas id="formeChart" style="max-height:210px;"></canvas>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-chart-pie fa-3x mb-3 d-block" style="opacity:0.2;"></i>
+                        Aucune donnée
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="small-box bg-warning">
-            <div class="inner">
-                <h3>{{ stock_labels|length }}</h3>
-                <p>Stocks Faibles</p>
+    <!-- Bar stocks faibles -->
+    <div class="col-md-7 mb-3">
+        <div class="card-ps h-100">
+            <div class="card-head">
+                <i class="fas fa-layer-group" style="color:#d97706;"></i>
+                Niveaux de stocks faibles
             </div>
-            <div class="icon">
-                <i class="fas fa-exclamation-triangle"></i>
+            <div class="card-bod" style="min-height:230px; display:flex; align-items:center; justify-content:center;">
+                {% if stock_labels|length > 0 %}
+                    <canvas id="stockChart" style="max-height:200px; width:100%;"></canvas>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x mb-3 d-block" style="color:#059669; opacity:0.6;"></i>
+                        <span style="color:#059669; font-weight:600;">Tous les stocks sont corrects !</span>
+                    </div>
+                {% endif %}
             </div>
-            <a href="/alertes" class="small-box-footer">Voir les alertes <i class="fas fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="small-box bg-danger">
-            <div class="inner">
-                <h3>{{ expiration_labels|length }}</h3>
-                <p>Proches Péremption</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-clock"></i>
-            </div>
-            <a href="/alertes" class="small-box-footer">Voir les alertes <i class="fas fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="small-box bg-success">
-            <div class="inner">
-                <h3>{{ "{:,.0f}".format(total_ventes_jour) }} Ar</h3>
-                <p>Ventes du Jour</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-shopping-cart"></i>
-            </div>
-            <a href="/historique-ventes" class="small-box-footer">Voir l'historique <i class="fas fa-arrow-circle-right"></i></a>
         </div>
     </div>
 
 </div>
 
-<!-- Graphiques -->
+<!-- ===== PÉREMPTIONS + ACTIONS RAPIDES ===== -->
 <div class="row">
 
-    <div class="col-md-6">
-        <div class="card card-primary">
-            <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-pie-chart"></i> Répartition des formes</h3>
+    <!-- Péremptions -->
+    <div class="col-md-8 mb-3">
+        <div class="card-ps">
+            <div class="card-head">
+                <i class="fas fa-hourglass-end" style="color:#dc2626;"></i>
+                Médicaments proches de la péremption
+                <span class="badge badge-danger ml-2">{{ expiration_labels|length }}</span>
             </div>
-            <div class="card-body">
-                <canvas id="formeChart"></canvas>
+            <div class="card-bod" style="min-height:160px; display:flex; align-items:center; justify-content:center;">
+                {% if expiration_labels|length > 0 %}
+                    <canvas id="expirationChart" style="max-height:170px; width:100%;"></canvas>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-calendar-check fa-3x mb-3 d-block" style="color:#059669; opacity:0.6;"></i>
+                        <span style="color:#059669; font-weight:600;">Aucune péremption dans les 60 prochains jours</span>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>
 
-    <div class="col-md-6">
-        <div class="card card-warning">
-            <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-layer-group"></i> Stocks faibles</h3>
+    <!-- Actions rapides -->
+    <div class="col-md-4 mb-3">
+        <div class="card-ps h-100">
+            <div class="card-head">
+                <i class="fas fa-bolt" style="color:#2563eb;"></i>
+                Actions rapides
             </div>
-            <div class="card-body">
-                <canvas id="stockChart"></canvas>
+            <div class="card-bod">
+                <div style="display:flex; flex-direction:column; gap:9px;">
+                    <a href="/ajouter" class="btn btn-primary btn-block">
+                        <i class="fas fa-plus-circle"></i> Ajouter médicament
+                    </a>
+                    <a href="/vente" class="btn btn-success btn-block">
+                        <i class="fas fa-shopping-cart"></i> Enregistrer vente
+                    </a>
+                    <a href="/commandes" class="btn btn-outline-primary btn-block">
+                        <i class="fas fa-truck"></i> Passer commande
+                    </a>
+                    <a href="/alertes" class="btn btn-outline-warning btn-block">
+                        <i class="fas fa-bell"></i> Voir les alertes
+                    </a>
+                    {% if session.get('role') == 'admin' %}
+                    <a href="/rapports" class="btn btn-outline-success btn-block">
+                        <i class="fas fa-file-alt"></i> Générer rapport
+                    </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
 
 </div>
 
-<div class="row mt-4">
-    <div class="col-md-12">
-        <div class="card card-danger">
-            <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-hourglass-end"></i> Proches de la péremption</h3>
-            </div>
-            <div class="card-body">
-                <canvas id="expirationChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Graphiques -->
 <script>
-    const formesLabels = {{ formes_labels | default ([]) | tojson }};
-    const formesValues = {{ formes_values | default ([]) | tojson }};
-    const stockLabels = {{ stock_labels | default ([]) | tojson }};
-    const stockValues = {{ stock_values | default ([]) | tojson }};
-    const expLabels = {{ expiration_labels | default ([]) | tojson }};
-    const expValues = {{ expiration_values | default ([]) | tojson }};
+    const palette = ['#4f46e5','#059669','#d97706','#dc2626','#2563eb','#7c3aed','#db2777','#0891b2'];
+
+    const formesLabels = {{ formes_labels | default([]) | tojson }};
+    const formesValues = {{ formes_values | default([]) | tojson }};
+    const stockLabels  = {{ stock_labels  | default([]) | tojson }};
+    const stockValues  = {{ stock_values  | default([]) | tojson }};
+    const expLabels    = {{ expiration_labels | default([]) | tojson }};
+    const expValues    = {{ expiration_values | default([]) | tojson }};
+
+    Chart.defaults.font.family = 'Inter';
+    Chart.defaults.font.size = 11;
 
     if (formesLabels.length > 0) {
         new Chart(document.getElementById('formeChart'), {
             type: 'doughnut',
             data: {
                 labels: formesLabels,
-                datasets: [{ data: formesValues, backgroundColor: ['#007bff','#28a745','#ffc107','#dc3545','#17a2b8','#6f42c1','#fd7e14','#20c997'] }]
+                datasets: [{
+                    data: formesValues,
+                    backgroundColor: palette,
+                    borderWidth: 3,
+                    borderColor: '#ffffff',
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 16, color: '#6b7280' }
+                    }
+                },
+                cutout: '62%'
             }
         });
     }
@@ -127,9 +219,23 @@
             type: 'bar',
             data: {
                 labels: stockLabels,
-                datasets: [{ label: 'Stock faible', data: stockValues, backgroundColor: '#ffc107' }]
+                datasets: [{
+                    label: 'Quantité en stock',
+                    data: stockValues,
+                    backgroundColor: 'rgba(217,119,6,0.12)',
+                    borderColor: '#d97706',
+                    borderWidth: 2,
+                    borderRadius: 7,
+                    borderSkipped: false
+                }]
             },
-            options: { scales: { y: { beginAtZero: true } } }
+            options: {
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
         });
     }
 
@@ -138,9 +244,23 @@
             type: 'bar',
             data: {
                 labels: expLabels,
-                datasets: [{ label: 'Jours restants', data: expValues, backgroundColor: '#dc3545' }]
+                datasets: [{
+                    label: 'Jours restants',
+                    data: expValues,
+                    backgroundColor: expValues.map(v => v < 15 ? 'rgba(220,38,38,0.12)' : 'rgba(217,119,6,0.12)'),
+                    borderColor:     expValues.map(v => v < 15 ? '#dc2626' : '#d97706'),
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
             },
-            options: { scales: { y: { beginAtZero: true } } }
+            options: {
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
         });
     }
 </script>

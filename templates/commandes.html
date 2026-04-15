@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-clipboard-list" style="color:var(--indigo);"></i> Gestion des Commandes</h1>
+        <p>Suivez l'état de vos commandes fournisseurs</p>
+    </div>
+    {% if session.get('role') == 'admin' %}
+    <a href="/commande/ajouter" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouvelle commande
+    </a>
+    {% endif %}
+</div>
+
+<div class="card-ps">
+    <div class="card-head">
+        <i class="fas fa-truck" style="color:var(--indigo);"></i> Toutes les commandes fournisseurs
+    </div>
+
+    <div class="card-bod table-responsive">
+        <table id="commandesTable" class="table table-striped table-hover text-center">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Fournisseur</th>
+                    <th>Date commande</th>
+                    <th>Date livraison</th>
+                    <th>Montant total</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in commandes %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td><strong>{{ c.fournisseur_nom }}</strong></td>
+                    <td style="color:var(--muted); font-size:0.82rem;">{{ c.date_commande }}</td>
+                    <td style="color:var(--muted); font-size:0.82rem;">{{ c.date_livraison or '—' }}</td>
+                    <td style="font-weight:600;">{{ "{:,.0f}".format(c.montant_total) }} Ar</td>
+                    <td>
+                        {% if c.statut == 'Créée' %}
+                            <span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">{{ c.statut }}</span>
+                        {% elif c.statut == 'Validée' %}
+                            <span class="badge badge-primary">{{ c.statut }}</span>
+                        {% elif c.statut == 'Envoyée' %}
+                            <span class="badge badge-info">{{ c.statut }}</span>
+                        {% elif c.statut == 'EnLivraison' %}
+                            <span class="badge badge-warning">{{ c.statut }}</span>
+                        {% elif c.statut == 'Recue' %}
+                            <span class="badge badge-success">{{ c.statut }}</span>
+                        {% elif c.statut == 'Clôturée' %}
+                            <span class="badge badge-secondary">{{ c.statut }}</span>
+                        {% else %}
+                            <span class="badge badge-secondary">{{ c.statut }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/commande/{{ c.id }}" class="btn btn-sm btn-outline-info" title="Détail">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% if session.get('role') == 'admin' %}
+                        <a href="/commande/modifier/{{ c.id }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% endif %}
+                        {% if c.statut == 'EnLivraison' or c.statut == 'Envoyée' %}
+                        <form action="/commande/receptionner/{{ c.id }}" method="POST" style="display:inline-block"
+                              onsubmit="return confirm('Confirmer la réception de cette commande ?');">
+                            <button class="btn btn-sm btn-outline-success" title="Réceptionner livraison">
+                                <i class="fas fa-truck-loading"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% if session.get('role') == 'admin' and c.statut == 'Créée' %}
+                        <form action="/commande/annuler/{{ c.id }}" method="POST" style="display:inline-block"
+                              onsubmit="return confirm('Annuler cette commande ?');">
+                            <button class="btn btn-sm btn-outline-danger" title="Annuler">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted">Aucune commande enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        $('#commandesTable').DataTable({
+            language: { url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json" },
+            order: [[2, 'desc']],
+            pageLength: 15,
+        });
+    });
+</script>
+
+{% endblock %}

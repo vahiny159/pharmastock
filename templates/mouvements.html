@@ -1,96 +1,75 @@
 {% extends "layout.html" %}
-
 {% block content %}
 
-<div class="container">
-
-    <div class="card shadow-lg" style="border-radius: 15px;">
-        <div class="card-header bg-info" style="border-radius: 15px 15px 0 0;">
-            <h3 class="card-title text-white">
-                <i class="fas fa-history"></i> Historique des mouvements
-            </h3>
-        </div>
-
-        <div class="card-body">
-
-            <!-- Barre de recherche -->
-            <div class="input-group mb-3 w-50">
-                <input id="searchInput" type="text" class="form-control" placeholder="Rechercher dans l'historique...">
-                <div class="input-group-append">
-                    <span class="input-group-text bg-info text-white">
-                        <i class="fas fa-search"></i>
-                    </span>
-                </div>
-            </div>
-
-            {% if mouvements|length == 0 %}
-            <div class="alert alert-warning shadow-sm">
-                <i class="fas fa-exclamation-circle"></i> Aucun mouvement enregistré.
-            </div>
-
-            {% else %}
-
-            <div class="table-responsive">
-                <table class="table table-hover table-striped text-center" id="historyTable">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th>Date</th>
-                            <th>Médicament</th>
-                            <th>Type</th>
-                            <th>Quantité</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for m in mouvements %}
-                        <tr>
-                            <td>{{ m.date }}</td>
-                            <td>{{ m.nom }}</td>
-
-                            <td>
-                                {% if m.type == "entree" %}
-                                <span class="badge badge-success px-3 py-2">
-                                    <i class="fas fa-arrow-down"></i> Entrée
-                                </span>
-                                {% else %}
-                                <span class="badge badge-danger px-3 py-2">
-                                    <i class="fas fa-arrow-up"></i> Sortie
-                                </span>
-                                {% endif %}
-                            </td>
-
-                            <td>
-                                <span class="badge badge-primary px-3 py-2">
-                                    {{ m.quantite }}
-                                </span>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-
-            {% endif %}
-
-        </div>
-
-        <div class="card-footer" style="border-radius: 0 0 15px 15px;">
-            <a href="/" class="btn btn-secondary px-4" style="border-radius: 25px;">
-                <i class="fas fa-arrow-left"></i> Retour au dashboard
-            </a>
-        </div>
-
-    </div>
-
+<div class="page-header">
+    <h1><i class="fas fa-history" style="color:var(--info);"></i> Historique des mouvements</h1>
+    <p>Consultez toutes les entrées et sorties de stock</p>
 </div>
 
-<!-- Script pour la recherche dynamique -->
+<div class="card-ps">
+    <div class="card-head">
+        <i class="fas fa-exchange-alt" style="color:var(--info);"></i> Flux de stocks
+    </div>
+    <div class="card-bod">
+        <div class="form-group" style="max-width:300px; margin-bottom:20px;">
+            <input id="searchInput" type="text" class="form-control" placeholder="Rechercher...">
+        </div>
+
+        {% if mouvements|length == 0 %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-circle mr-2"></i> Aucun mouvement enregistré.
+        </div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-hover text-center" id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Médicament</th>
+                        <th>Type</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in mouvements %}
+                    <tr>
+                        <td style="color:var(--muted); font-size:0.82rem;">{{ m.date }}</td>
+                        <td style="font-weight:500;">{{ m.nom }}</td>
+                        <td>
+                            {% if m.type == "entree" %}
+                            <span class="badge badge-success px-2 py-1">
+                                <i class="fas fa-arrow-down mr-1"></i> Entrée
+                            </span>
+                            {% else %}
+                            <span class="badge badge-danger px-2 py-1">
+                                <i class="fas fa-arrow-up mr-1"></i> Sortie
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong style="color: {% if m.type == 'entree' %}var(--green){% else %}var(--red){% endif %};">
+                                {% if m.type == "entree" %}+{% else %}-{% endif %}{{ m.quantite }}
+                            </strong>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="card-foot">
+        <a href="/produits" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
 <script>
     document.getElementById("searchInput").addEventListener("keyup", function () {
         let filter = this.value.toLowerCase();
         let rows = document.querySelectorAll("#historyTable tbody tr");
-
         rows.forEach(row => {
             row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
         });

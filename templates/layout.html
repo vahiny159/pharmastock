@@ -1,171 +1,612 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="utf-8">
-    <title>{{ title if title else "PharmaStock - Dashboard" }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title if title else "PharmaStock" }}</title>
 
-    <!-- AdminLTE + Bootstrap + FontAwesome -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
 
-    <!-- Chart.js -->
+    <!-- jQuery en PREMIER -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        /* ======================================
+           VARIABLES
+        ====================================== */
+        :root {
+            --indigo:   #4f46e5;
+            --indigo-h: #4338ca;
+            --indigo-l: #eef2ff;
+            --green:    #059669;
+            --green-l:  #d1fae5;
+            --amber:    #d97706;
+            --amber-l:  #fef3c7;
+            --red:      #dc2626;
+            --red-l:    #fee2e2;
+            --blue:     #2563eb;
+            --blue-l:   #dbeafe;
+            --sidebar-bg: #1e1b4b;
+            --sidebar-w:  240px;
+            --bg:    #f5f7fa;
+            --white: #ffffff;
+            --text:  #111827;
+            --muted: #6b7280;
+            --border:#e5e7eb;
+            --r: 10px;
+        }
 
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ======================================
+           SIDEBAR  (position: fixed)
+        ====================================== */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+        /* Brand */
+        .sb-brand {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0;
+        }
+        .sb-logo {
+            width: 36px; height: 36px;
+            background: var(--indigo);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; color: #fff; flex-shrink: 0;
+        }
+        .sb-name { color: #fff; font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
+        .sb-sub  { color: rgba(255,255,255,0.38); font-size: 0.68rem; }
+
+        /* Nav */
+        .sb-nav { flex: 1; padding: 8px 0; }
+
+        /* Direct link (e.g. Dashboard) */
+        .sb-direct {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            margin: 1px 8px;
+            border-radius: 8px;
+            font-size: 0.855rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.55);
+            text-decoration: none !important;
+            transition: all 0.15s;
+        }
+        .sb-direct i { width: 16px; text-align: center; font-size: 0.85rem; }
+        .sb-direct:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.9); }
+        .sb-direct.active { background: var(--indigo); color: #fff; }
+
+        /* Group header (accordion trigger) */
+        .sb-group { }
+        .sb-group-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: rgba(255,255,255,0.45);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            text-align: left;
+            transition: color 0.15s;
+            outline: none;
+        }
+        .sb-group-btn:hover { color: rgba(255,255,255,0.75); }
+        .sb-group-btn i.group-icon { width: 16px; text-align: center; font-size: 0.85rem; }
+        .sb-group-btn .chevron {
+            margin-left: auto;
+            font-size: 0.6rem;
+            transition: transform 0.22s;
+        }
+        .sb-group.open .chevron { transform: rotate(180deg); }
+        .sb-group.open .sb-group-btn { color: rgba(255,255,255,0.8); }
+
+        /* Collapsible items */
+        .sb-items {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.25s ease;
+        }
+        .sb-group.open .sb-items { max-height: 500px; }
+
+        .sb-link {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 14px 7px 30px;
+            margin: 1px 8px;
+            border-radius: 8px;
+            font-size: 0.845rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none !important;
+            transition: all 0.15s;
+        }
+        .sb-link:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.88); }
+        .sb-link.active { background: var(--indigo); color: #fff; }
+        .sb-link .dot {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.5; flex-shrink: 0;
+        }
+        .sb-link.active .dot { opacity: 1; }
+
+        /* Footer */
+        .sb-footer {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 8px;
+            flex-shrink: 0;
+        }
+
+        /* ======================================
+           MAIN WRAPPER
+        ====================================== */
+        .main-wrapper {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ======================================
+           TOPBAR
+        ====================================== */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            height: 58px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 5px 14px 5px 6px;
+            font-size: 0.84rem;
+            font-weight: 500;
+        }
+        .role-tag {
+            padding: 3px 9px;
+            border-radius: 50px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .role-admin { background: var(--indigo-l); color: var(--indigo); }
+        .role-pharm { background: var(--green-l);  color: var(--green); }
+
+        /* ======================================
+           CONTENT
+        ====================================== */
+        .content-area { padding: 24px; flex: 1; }
+
+        .page-header { margin-bottom: 22px; }
+        .page-header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.4px; }
+        .page-header p  { color: var(--muted); font-size: 0.875rem; margin-top: 3px; }
+
+        /* ======================================
+           CARDS
+        ====================================== */
+        .card-ps {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            overflow: hidden;
+        }
+        .card-ps .card-head {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-ps .card-head i { color: var(--muted); font-size: 0.82rem; }
+        .card-ps .card-bod  { padding: 20px; }
+        .card-ps .card-foot {
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Stat card */
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none !important;
+            color: var(--text) !important;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        .stat-icon {
+            width: 46px; height: 46px;
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.15rem; flex-shrink: 0;
+        }
+        .stat-value { font-size: 1.4rem; font-weight: 800; line-height: 1; }
+        .stat-label { font-size: 0.77rem; color: var(--muted); margin-top: 4px; font-weight: 500; }
+        .stat-sub   { font-size: 0.75rem; margin-top: 5px; font-weight: 600; }
+
+        /* ======================================
+           BOUTONS — système global
+        ====================================== */
+        .btn, a.btn {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.855rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            text-decoration: none !important;
+            transition: all 0.18s;
+            line-height: 1.4;
+            white-space: nowrap;
+            vertical-align: middle;
+            outline: none;
+        }
+        .btn:focus { box-shadow: none !important; outline: none; }
+        .btn:active { transform: scale(0.97); }
+
+        /* ---- Filled ---- */
+        .btn-primary   { background: var(--indigo) !important; color: #fff !important; border-color: var(--indigo) !important; }
+        .btn-success   { background: var(--green)  !important; color: #fff !important; border-color: var(--green)  !important; }
+        .btn-warning   { background: var(--amber)  !important; color: #fff !important; border-color: var(--amber)  !important; }
+        .btn-danger    { background: var(--red)    !important; color: #fff !important; border-color: var(--red)    !important; }
+        .btn-info      { background: var(--blue)   !important; color: #fff !important; border-color: var(--blue)   !important; }
+        .btn-secondary { background: var(--bg) !important; color: var(--muted) !important; border-color: var(--border) !important; }
+
+        .btn-primary:hover   { background: var(--indigo-h) !important; border-color: var(--indigo-h) !important; transform: translateY(-1px); }
+        .btn-success:hover   { background: #047857 !important; border-color: #047857 !important; transform: translateY(-1px); }
+        .btn-warning:hover   { background: #b45309 !important; border-color: #b45309 !important; transform: translateY(-1px); }
+        .btn-danger:hover    { background: #b91c1c !important; border-color: #b91c1c !important; transform: translateY(-1px); }
+        .btn-info:hover      { background: #1d4ed8 !important; border-color: #1d4ed8 !important; transform: translateY(-1px); }
+        .btn-secondary:hover { background: var(--border) !important; color: var(--text) !important; transform: translateY(-1px); }
+
+        /* ---- Outline (soft) ---- */
+        .btn-outline-primary   { background: var(--indigo-l) !important; color: var(--indigo) !important; border-color: #c7d2fe !important; }
+        .btn-outline-success   { background: var(--green-l)  !important; color: var(--green)  !important; border-color: #a7f3d0 !important; }
+        .btn-outline-danger    { background: var(--red-l)    !important; color: var(--red)    !important; border-color: #fca5a5 !important; }
+        .btn-outline-warning   { background: var(--amber-l)  !important; color: var(--amber)  !important; border-color: #fcd34d !important; }
+        .btn-outline-info      { background: var(--blue-l)   !important; color: var(--blue)   !important; border-color: #93c5fd !important; }
+        .btn-outline-secondary { background: transparent !important; color: var(--muted) !important; border-color: var(--border) !important; }
+
+        .btn-outline-primary:hover   { background: var(--indigo) !important; color: #fff !important; transform: translateY(-1px); }
+        .btn-outline-success:hover   { background: var(--green)  !important; color: #fff !important; transform: translateY(-1px); }
+        .btn-outline-danger:hover    { background: var(--red)    !important; color: #fff !important; transform: translateY(-1px); }
+        .btn-outline-warning:hover   { background: var(--amber)  !important; color: #fff !important; transform: translateY(-1px); }
+        .btn-outline-info:hover      { background: var(--blue)   !important; color: #fff !important; transform: translateY(-1px); }
+        .btn-outline-secondary:hover { background: var(--bg) !important; color: var(--text) !important; transform: translateY(-1px); }
+
+        /* ---- Sizes ---- */
+        .btn-sm { padding: 5px 12px !important; font-size: 0.79rem !important; border-radius: 7px !important; }
+        .btn-lg { padding: 11px 22px !important; font-size: 0.94rem !important; border-radius: 10px !important; }
+        .btn-block { width: 100% !important; justify-content: center; }
+        .btn:disabled { opacity: 0.45 !important; cursor: not-allowed !important; transform: none !important; }
+
+        /* ======================================
+           FORMS
+        ====================================== */
+        .form-control {
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            padding: 8px 12px;
+            color: var(--text);
+            background: var(--white);
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+        .form-control:focus {
+            border-color: var(--indigo) !important;
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1) !important;
+            outline: none;
+        }
+        label {
+            font-size: 0.8rem; font-weight: 600;
+            color: var(--muted); margin-bottom: 5px; display: block;
+        }
+
+        /* ======================================
+           TABLES
+        ====================================== */
+        .table thead th {
+            background: var(--bg);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            font-weight: 700;
+            color: var(--muted);
+            border-top: none;
+            border-bottom: 2px solid var(--border);
+            padding: 11px 14px;
+        }
+        .table tbody td {
+            padding: 12px 14px;
+            font-size: 0.875rem;
+            vertical-align: middle;
+            border-color: var(--border);
+        }
+        .table-hover tbody tr:hover { background: #fafbff; }
+
+        /* ======================================
+           BADGES
+        ====================================== */
+        .badge {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.71rem;
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+        .badge-primary   { background: var(--indigo-l); color: var(--indigo); }
+        .badge-success   { background: var(--green-l);  color: var(--green); }
+        .badge-warning   { background: var(--amber-l);  color: var(--amber); }
+        .badge-danger    { background: var(--red-l);    color: var(--red); }
+        .badge-info      { background: var(--blue-l);   color: var(--blue); }
+        .badge-secondary { background: var(--bg);       color: var(--muted); }
+
+        /* ======================================
+           ALERTS
+        ====================================== */
+        .alert { border: none; border-radius: 8px; font-size: 0.875rem; font-weight: 500; padding: 12px 16px; }
+        .alert-success { background: var(--green-l); color: #065f46; }
+        .alert-danger  { background: var(--red-l);   color: #991b1b; }
+        .alert-warning { background: var(--amber-l); color: #92400e; }
+        .alert-info    { background: var(--blue-l);  color: #1e40af; }
+
+        /* ======================================
+           DATATABLES
+        ====================================== */
+        .dataTables_wrapper .dataTables_filter input,
+        .dataTables_wrapper .dataTables_length select {
+            border-radius: 7px;
+            border: 1.5px solid var(--border);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.855rem;
+            padding: 5px 10px;
+        }
+        .page-link { color: var(--indigo); border-color: var(--border); border-radius: 7px !important; font-size: 0.84rem; }
+        .page-item.active .page-link { background: var(--indigo); border-color: var(--indigo); }
+
+        /* ======================================
+           RESPONSIVE (MOBILE)
+        ====================================== */
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text);
+            cursor: pointer;
+            padding: 5px;
+            margin-right: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+                box-shadow: 4px 0 25px rgba(0,0,0,0.3);
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+            .mobile-toggle {
+                display: block;
+            }
+            /* Stack les titres de pages et boutons d'action */
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 12px;
+            }
+            /* Scroll tabs si besoin */
+            .table-responsive {
+                border: 0;
+            }
+        }
+    </style>
 </head>
 
-<body class="hold-transition sidebar-mini layout-fixed">
-    <div class="wrapper">
+<body>
 
-        <!-- NAVBAR -->
-        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" data-widget="pushmenu" href="#"><i class="fas fa-bars"></i></a>
-                </li>
-            </ul>
+<!-- ===================== SIDEBAR ===================== -->
+<aside class="sidebar">
 
-            <ul class="navbar-nav ml-auto">
-                <!-- Utilisateur connecté -->
-                <li class="nav-item mr-3 d-flex align-items-center">
-                    {% if session.get('role') == 'admin' %}
-                        <span class="badge badge-danger mr-2">Admin</span>
-                    {% else %}
-                        <span class="badge badge-info mr-2">Pharmacien</span>
-                    {% endif %}
-                    <strong>{{ session.get('user', '') }}</strong>
-                </li>
-                <li class="nav-item">
-                    <a href="/logout" class="btn btn-danger btn-sm">
-                        <i class="fas fa-sign-out-alt"></i> Déconnexion
-                    </a>
-                </li>
-            </ul>
-        </nav>
-
-        <!-- SIDEBAR -->
-        <aside class="main-sidebar sidebar-dark-primary elevation-4">
-            <a href="/" class="brand-link">
-                <span class="brand-text font-weight-light"><i class="fas fa-heartbeat mr-2"></i><b>PharmaStock</b></span>
-            </a>
-
-            <div class="sidebar">
-                <nav class="mt-2">
-                    <ul class="nav nav-pills nav-sidebar flex-column">
-
-                        <!-- Dashboard -->
-                        <li class="nav-item">
-                            <a href="/" class="nav-link">
-                                <i class="nav-icon fas fa-chart-line"></i>
-                                <p>Dashboard</p>
-                            </a>
-                        </li>
-
-                        <!-- Produits -->
-                        <li class="nav-item">
-                            <a href="/produits" class="nav-link">
-                                <i class="nav-icon fas fa-capsules"></i>
-                                <p>Liste des produits</p>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="/ajouter" class="nav-link">
-                                <i class="nav-icon fas fa-plus-circle"></i>
-                                <p>Ajouter un médicament</p>
-                            </a>
-                        </li>
-
-                        <!-- Mouvements -->
-                        <li class="nav-item">
-                            <a href="/mouvements" class="nav-link">
-                                <i class="nav-icon fas fa-exchange-alt"></i>
-                                <p>Mouvements de stock</p>
-                            </a>
-                        </li>
-
-                        <!-- Alertes -->
-                        <li class="nav-item">
-                            <a href="/alertes" class="nav-link">
-                                <i class="nav-icon fas fa-bell"></i>
-                                <p>Alertes</p>
-                            </a>
-                        </li>
-
-                        <!-- Séparateur -->
-                        <li class="nav-header">VENTES</li>
-
-                        <!-- Nouvelle vente -->
-                        <li class="nav-item">
-                            <a href="/vente" class="nav-link">
-                                <i class="nav-icon fas fa-shopping-cart"></i>
-                                <p>Nouvelle vente</p>
-                            </a>
-                        </li>
-
-                        <!-- Historique ventes -->
-                        <li class="nav-item">
-                            <a href="/historique-ventes" class="nav-link">
-                                <i class="nav-icon fas fa-receipt"></i>
-                                <p>Historique des ventes</p>
-                            </a>
-                        </li>
-
-                        <!-- Séparateur -->
-                        <li class="nav-header">GESTION</li>
-
-                        <!-- Fournisseurs -->
-                        <li class="nav-item">
-                            <a href="/fournisseurs" class="nav-link">
-                                <i class="nav-icon fas fa-truck"></i>
-                                <p>Fournisseurs</p>
-                            </a>
-                        </li>
-
-                        <!-- Utilisateurs (admin seulement) -->
-                        {% if session.get('role') == 'admin' %}
-                        <li class="nav-item">
-                            <a href="/utilisateurs" class="nav-link">
-                                <i class="nav-icon fas fa-users"></i>
-                                <p>Utilisateurs</p>
-                            </a>
-                        </li>
-                        {% endif %}
-
-                        <!-- A propos -->
-                        <li class="nav-item mt-3 pt-3" style="border-top: 1px solid #4f5962;">
-                            <a href="/a-propos" class="nav-link">
-                                <i class="nav-icon fas fa-info-circle"></i>
-                                <p>À propos</p>
-                            </a>
-                        </li>
-
-                    </ul>
-                </nav>
-            </div>
-        </aside>
-
-        <!-- CONTENU PRINCIPAL -->
-        <div class="content-wrapper p-4">
-            {% block content %}
-            {% endblock %}
+    <div class="sb-brand">
+        <div class="sb-logo"><i class="fas fa-heartbeat"></i></div>
+        <div>
+            <div class="sb-name">PharmaStock</div>
+            <div class="sb-sub">Gestion de Stock</div>
         </div>
-
     </div>
 
-    <!-- AdminLTE Script -->
-    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <nav class="sb-nav">
 
-    <!-- DataTables -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+        <!-- Dashboard -->
+        <a href="/" class="sb-direct {% if request.path == '/' %}active{% endif %}">
+            <i class="fas fa-chart-bar"></i> Dashboard
+        </a>
+
+        <!-- STOCK -->
+        <div class="sb-group {% if '/produits' in request.path or '/ajouter' in request.path or '/modifier' in request.path or '/mouvements' in request.path or '/mouvement/' in request.path or '/alertes' in request.path %}open{% endif %}" id="g-stock">
+            <button class="sb-group-btn" onclick="toggleGroup('g-stock')">
+                <i class="fas fa-boxes group-icon"></i>
+                Stock
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="sb-items">
+                <a href="/produits"    class="sb-link {% if '/produits'    in request.path %}active{% endif %}"><span class="dot"></span> Médicaments</a>
+                <a href="/ajouter"    class="sb-link {% if '/ajouter'    in request.path %}active{% endif %}"><span class="dot"></span> Ajouter</a>
+                <a href="/mouvements"  class="sb-link {% if '/mouvements'  in request.path or '/mouvement/' in request.path %}active{% endif %}"><span class="dot"></span> Mouvements</a>
+                <a href="/alertes"    class="sb-link {% if '/alertes'    in request.path %}active{% endif %}"><span class="dot"></span> Alertes</a>
+            </div>
+        </div>
+
+        <!-- VENTES -->
+        <div class="sb-group {% if '/vente' in request.path or '/historique' in request.path %}open{% endif %}" id="g-ventes">
+            <button class="sb-group-btn" onclick="toggleGroup('g-ventes')">
+                <i class="fas fa-shopping-cart group-icon"></i>
+                Ventes
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="sb-items">
+                <a href="/vente"             class="sb-link {% if request.path == '/vente' %}active{% endif %}"><span class="dot"></span> Nouvelle vente</a>
+                <a href="/historique-ventes"  class="sb-link {% if '/historique' in request.path %}active{% endif %}"><span class="dot"></span> Historique</a>
+            </div>
+        </div>
+
+        <!-- FOURNISSEURS -->
+        <div class="sb-group {% if '/commande' in request.path or '/fournisseur' in request.path %}open{% endif %}" id="g-fournisseurs">
+            <button class="sb-group-btn" onclick="toggleGroup('g-fournisseurs')">
+                <i class="fas fa-truck group-icon"></i>
+                Fournisseurs
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="sb-items">
+                <a href="/commandes"   class="sb-link {% if '/commandes' in request.path %}active{% endif %}"><span class="dot"></span> Commandes</a>
+                <a href="/fournisseurs" class="sb-link {% if '/fournisseurs' in request.path %}active{% endif %}"><span class="dot"></span> Fournisseurs</a>
+            </div>
+        </div>
+
+        {% if session.get('role') == 'admin' %}
+        <!-- ADMINISTRATION -->
+        <div class="sb-group {% if '/rapports' in request.path or '/utilisateur' in request.path %}open{% endif %}" id="g-admin">
+            <button class="sb-group-btn" onclick="toggleGroup('g-admin')">
+                <i class="fas fa-shield-alt group-icon"></i>
+                Administration
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="sb-items">
+                <a href="/rapports"     class="sb-link {% if '/rapports'     in request.path %}active{% endif %}"><span class="dot"></span> Rapports</a>
+                <a href="/utilisateurs"  class="sb-link {% if '/utilisateurs'  in request.path or '/utilisateur/' in request.path %}active{% endif %}"><span class="dot"></span> Utilisateurs</a>
+            </div>
+        </div>
+        {% endif %}
+
+    </nav>
+
+    <div class="sb-footer">
+        <a href="/a-propos" class="sb-direct {% if '/a-propos' in request.path %}active{% endif %}" style="font-size:0.8rem; color: rgba(255,255,255,0.35);">
+            <i class="fas fa-info-circle"></i> À propos
+        </a>
+    </div>
+
+</aside>
+
+<!-- ===================== MAIN ===================== -->
+<div class="main-wrapper">
+
+    <header class="topbar">
+        <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('mobile-open')">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div class="user-chip">
+                {% if session.get('role') == 'admin' %}
+                    <span class="role-tag role-admin">Admin</span>
+                {% else %}
+                    <span class="role-tag role-pharm">Pharmacien</span>
+                {% endif %}
+                <span>{{ session.get('user', '') }}</span>
+            </div>
+            <a href="/logout" class="btn btn-danger btn-sm">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </a>
+        </div>
+    </header>
+
+    <main class="content-area">
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+
+<script>
+    function toggleGroup(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('open');
+    }
+</script>
 
 </body>
-
 </html>

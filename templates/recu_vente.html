@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Reçu de vente #{{ vente.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; color: #333; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #28a745; padding-bottom: 15px; }
+        .header h1 { color: #28a745; margin: 0; font-size: 2em; }
+        .header p { margin: 5px 0; color: #666; }
+        .infos { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .infos div { flex: 1; }
+        .infos div h4 { color: #28a745; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        thead th { background: #28a745; color: white; padding: 10px; text-align: left; }
+        tbody td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+        tbody tr:nth-child(even) { background: #f9f9f9; }
+        .total-row { background: #e8f5e9 !important; font-weight: bold; font-size: 1.1em; }
+        .footer { text-align: center; margin-top: 30px; border-top: 1px dashed #ccc; padding-top: 15px; color: #666; font-size: 0.9em; }
+        .badge-statut { background: #28a745; color: white; padding: 3px 10px; border-radius: 10px; font-size: 0.85em; }
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print" style="text-align:right; margin-bottom: 20px;">
+    <button onclick="window.print()" style="background:#28a745;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:1em;">
+        🖨️ Imprimer
+    </button>
+    <button onclick="window.close()" style="background:#6c757d;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:1em;margin-left:10px;">
+        ✖ Fermer
+    </button>
+</div>
+
+<div class="header">
+    <h1>💊 PharmaStock</h1>
+    <p>Système de gestion de pharmacie</p>
+    <h2 style="color:#333; margin-top:20px;">REÇU DE VENTE</h2>
+    <span class="badge-statut">&#10003; Validé</span>
+</div>
+
+<div class="infos">
+    <div>
+        <h4>Informations de la vente</h4>
+        <p><strong>N° Reçu :</strong> #{{ vente.id }}</p>
+        <p><strong>Date :</strong> {{ vente.date }}</p>
+        <p><strong>Client :</strong> {{ vente.client or 'Client anonyme' }}</p>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Médicament</th>
+            <th>Quantité</th>
+            <th>Prix unitaire</th>
+            <th>Sous-total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for l in lignes %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ l.medicament_nom }}</strong></td>
+            <td>{{ l.quantite_vendue }}</td>
+            <td>{{ "{:,.0f}".format(l.prix_unitaire) }} Ar</td>
+            <td>{{ "{:,.0f}".format(l.sous_total) }} Ar</td>
+        </tr>
+        {% endfor %}
+        <tr class="total-row">
+            <td colspan="4" style="text-align:right;">TOTAL :</td>
+            <td>{{ "{:,.0f}".format(vente.montant_total) }} Ar</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="footer">
+    <p>Merci de votre confiance. Ce reçu est votre preuve d'achat.</p>
+    <p>PharmaStock — Système de gestion de stock de pharmacie</p>
+</div>
+
+</body>
+</html>

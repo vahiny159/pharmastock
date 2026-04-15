@@ -1,24 +1,28 @@
 {% extends "layout.html" %}
 {% block content %}
 
-<h1><i class="fas fa-capsules"></i> Liste des produits</h1>
+<div class="page-header">
+    <h1><i class="fas fa-capsules" style="color:var(--indigo);"></i> Liste des produits</h1>
+    <p>Gérez votre catalogue de médicaments</p>
+</div>
 
-<div class="card mt-4">
+<div class="card-ps mt-4">
 
-    <div class="card-header">
-        <div class="d-flex justify-content-between align-items-center">
-            <h3 class="card-title m-0">Produits enregistrés</h3>
-            <div>
-                <button id="resetFilter" class="btn btn-secondary btn-sm mr-2">
-                    <i class="fas fa-undo"></i> Réinitialiser
-                </button>
-                <button id="exportExcel" class="btn btn-success btn-sm mr-1">
-                    <i class="fas fa-file-excel"></i> Export Excel
-                </button>
-                <button id="exportPDF" class="btn btn-danger btn-sm">
-                    <i class="fas fa-file-pdf"></i> Export PDF
-                </button>
-            </div>
+    <div class="card-head justify-content-between">
+        <div>
+            <i class="fas fa-list" style="color:var(--indigo);"></i>
+            Produits enregistrés
+        </div>
+        <div>
+            <button id="resetFilter" class="btn btn-secondary btn-sm">
+                <i class="fas fa-undo"></i> Réinitialiser
+            </button>
+            <button id="exportExcel" class="btn btn-success btn-sm ml-2">
+                <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+            <button id="exportPDF" class="btn btn-danger btn-sm ml-2">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </button>
         </div>
     </div>
 
@@ -67,7 +71,7 @@
         </div>
     </div>
 
-    <div class="card-body table-responsive">
+    <div class="card-bod table-responsive">
         <table id="produitsTable" class="table table-striped table-hover text-center">
             <thead>
                 <tr>

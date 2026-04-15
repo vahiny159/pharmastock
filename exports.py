@@ -129,32 +129,55 @@ def export_alertes_pdf(perimes, expiration_proche, stock_faible):
 
     y = 25 * cm
 
+    # --- Section : Médicaments périmés ---
     pdf.setFont("Helvetica-Bold", 12)
-    pdf.drawString(2 * cm, y, "⚠ Médicaments périmés")
+    pdf.drawString(2 * cm, y, "[!] Medicaments perimes")
     y -= 0.6 * cm
 
     pdf.setFont("Helvetica", 10)
     for m in perimes:
-        pdf.drawString(2 * cm, y, f"- {m['nom']} (périmé depuis {m['jours']} jours)")
+        if y < 2 * cm:
+            pdf.showPage()
+            y = 27 * cm
+            pdf.setFont("Helvetica", 10)
+        pdf.drawString(2 * cm, y, f"- {m['nom']} (perime depuis {m['jours']} jours)")
         y -= 0.6 * cm
 
     y -= 0.8 * cm
+    if y < 4 * cm:
+        pdf.showPage()
+        y = 27 * cm
+
+    # --- Section : Expiration proche ---
     pdf.setFont("Helvetica-Bold", 12)
-    pdf.drawString(2 * cm, y, "⏳ Expiration proche")
+    pdf.drawString(2 * cm, y, "[~] Expiration proche")
     y -= 0.6 * cm
 
     pdf.setFont("Helvetica", 10)
     for m in expiration_proche:
+        if y < 2 * cm:
+            pdf.showPage()
+            y = 27 * cm
+            pdf.setFont("Helvetica", 10)
         pdf.drawString(2 * cm, y, f"- {m['nom']} ({m['jours']} jours restants)")
         y -= 0.6 * cm
 
     y -= 0.8 * cm
+    if y < 4 * cm:
+        pdf.showPage()
+        y = 27 * cm
+
+    # --- Section : Stock faible ---
     pdf.setFont("Helvetica-Bold", 12)
-    pdf.drawString(2 * cm, y, "📉 Stock faible")
+    pdf.drawString(2 * cm, y, "[-] Stock faible")
     y -= 0.6 * cm
 
     pdf.setFont("Helvetica", 10)
     for m in stock_faible:
+        if y < 2 * cm:
+            pdf.showPage()
+            y = 27 * cm
+            pdf.setFont("Helvetica", 10)
         pdf.drawString(2 * cm, y, f"- {m['nom']} : {m['quantite']} / seuil {m['seuil']}")
         y -= 0.6 * cm
 

@@ -1,106 +1,66 @@
 {% extends "layout.html" %}
-
 {% block content %}
 
-<div class="container">
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-exchange-alt" style="color:var(--info);"></i> Mouvement de stock</h1>
+        <p>Ajustez le stock manuellement</p>
+    </div>
+    <a href="/" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
 
-    <div class="card shadow-lg" style="border-radius: 15px;">
-        <div class="card-header bg-secondary" style="border-radius: 15px 15px 0 0;">
-            <h3 class="card-title text-white">
-                <i class="fas fa-exchange-alt"></i> Mouvement de stock
-            </h3>
-        </div>
-
-        <form action="/mouvement/{{ medicament.id }}" method="POST" class="p-3">
-
-            <div class="card-body">
-
-                <!-- Infos médicament -->
-                <div class="alert alert-light border p-3 mb-4 shadow-sm">
-                    <h5 class="mb-2">
-                        <i class="fas fa-capsules text-secondary"></i>
-                        <strong>{{ medicament.nom }}</strong>
-                    </h5>
-
-                    <p class="mb-1">
-                        <i class="fas fa-tablets text-muted"></i>
-                        <strong>Forme :</strong> {{ medicament.forme or 'N/A' }}
-                    </p>
-
-                    <p class="mb-1">
-                        <i class="fas fa-prescription-bottle-alt text-muted"></i>
-                        <strong>Dosage :</strong> {{ medicament.dosage or 'N/A' }}
-                    </p>
-
-                    <p class="mb-1">
-                        <i class="fas fa-box-open text-muted"></i>
-                        <strong>Quantité actuelle :</strong>
-                        {% if medicament.quantite <= medicament.seuil %} <span class="badge badge-danger">{{
-                            medicament.quantite }}</span>
-                            <span class="text-danger">(stock faible)</span>
-                            {% else %}
-                            <span class="badge badge-success">{{ medicament.quantite }}</span>
-                            {% endif %}
-                    </p>
-
-                    <p class="mb-0">
-                        <i class="fas fa-calendar-alt text-muted"></i>
-                        <strong>Date d'expiration :</strong>
-                        {{ medicament.date_expiration or 'Non renseignée' }}
-                    </p>
-                </div>
-
-                <!-- Type de mouvement -->
-                <div class="form-group mb-3">
-                    <label><i class="fas fa-random text-secondary"></i> Type de mouvement</label>
-                    <div class="input-group">
-                        <select name="type" class="form-control" required>
-                            <option value="entree">➕ Entrée (ajout au stock)</option>
-                            <option value="sortie">➖ Sortie (vente/délivrance)</option>
-                        </select>
-                        <span class="input-group-text bg-secondary text-white">
-                            <i class="fas fa-exchange-alt"></i>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Quantité -->
-                <div class="form-group mb-3">
-                    <label><i class="fas fa-sort-numeric-up text-secondary"></i> Quantité</label>
-                    <div class="input-group">
-                        <input type="number" name="quantite" class="form-control" min="1" required>
-                        <span class="input-group-text bg-secondary text-white">
-                            <i class="fas fa-hashtag"></i>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="alert alert-warning mt-3">
-                    <i class="fas fa-info-circle"></i>
-                    <small>
-                        Pour une sortie, si la quantité demandée dépasse le stock actuel,
-                        le système limitera automatiquement le stock à 0.
-                    </small>
-                </div>
-
-            </div>
-
-            <!-- Boutons -->
-            <div class="card-footer d-flex justify-content-between" style="border-radius: 0 0 15px 15px;">
-
-                <a href="/" class="btn btn-outline-secondary px-4" style="border-radius: 25px;">
-                    <i class="fas fa-arrow-left"></i> Retour
-                </a>
-
-                <button type="submit" class="btn btn-secondary px-4" style="border-radius: 25px; transition: 0.3s;">
-                    <i class="fas fa-check-circle"></i> Valider le mouvement
-                </button>
-
-            </div>
-
-        </form>
+<div class="card-ps">
+    <div class="card-head">
+        <i class="fas fa-box" style="color:var(--info);"></i> Ajustement pour : {{ medicament.nom }}
     </div>
 
+    <form action="/mouvement/{{ medicament.id }}" method="POST">
+        <div class="card-bod">
+
+            <!-- Infos médicament -->
+            <div class="alert mb-4" style="background:#eff6ff; border:1px solid #bfdbfe; color:var(--blue);">
+                <h5 class="mb-2"><strong>{{ medicament.nom }}</strong></h5>
+                <div style="font-size:0.875rem; display:flex; flex-wrap:wrap; gap:15px; margin-top:8px;">
+                    <div><i class="fas fa-tablets mr-1"></i> Forme : {{ medicament.forme or 'N/A' }}</div>
+                    <div><i class="fas fa-vial mr-1"></i> Dosage : {{ medicament.dosage or 'N/A' }}</div>
+                    <div>
+                        <i class="fas fa-box-open mr-1"></i> Stock actuel :
+                        {% if medicament.quantite <= medicament.seuil %}
+                            <span class="badge badge-danger">{{ medicament.quantite }}</span> (faible)
+                        {% else %}
+                            <span class="badge badge-success">{{ medicament.quantite }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label>Type de mouvement</label>
+                    <select name="type" class="form-control" required>
+                        <option value="entree">➕ Entrée (ajout au stock)</option>
+                        <option value="sortie">➖ Sortie (déduction du stock)</option>
+                    </select>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label>Quantité</label>
+                    <input type="number" name="quantite" class="form-control" min="1" required>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card-foot">
+            <a href="/" class="btn btn-outline-secondary">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-info">
+                <i class="fas fa-check"></i> Valider le mouvement
+            </button>
+        </div>
+    </form>
 </div>
 
 {% endblock %}

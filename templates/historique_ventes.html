@@ -1,37 +1,50 @@
 {% extends "layout.html" %}
 {% block content %}
 
-<h1><i class="fas fa-receipt"></i> Historique des Ventes</h1>
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-receipt" style="color:var(--green);"></i> Historique des Ventes</h1>
+        <p>Consultez la liste détaillée de toutes vos ventes</p>
+    </div>
+    <a href="/vente" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nouvelle vente
+    </a>
+</div>
 
-<div class="card mt-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h3 class="card-title m-0">Toutes les ventes enregistrees</h3>
-        <a href="/vente" class="btn btn-success btn-sm">
-            <i class="fas fa-plus"></i> Nouvelle vente
-        </a>
+<div class="card-ps">
+    <div class="card-head">
+        <i class="fas fa-list" style="color:var(--green);"></i> Toutes les ventes enregistrées
     </div>
 
-    <div class="card-body table-responsive">
-        <table id="ventesTable" class="table table-bordered table-striped table-hover text-center">
-            <thead class="thead-dark">
+    <div class="card-bod table-responsive">
+        <table id="ventesTable" class="table table-striped table-hover text-center">
+            <thead>
                 <tr>
                     <th>#</th>
-                    <th>Medicament</th>
-                    <th>Quantite</th>
-                    <th>Prix unitaire (Ar)</th>
-                    <th>Total (Ar)</th>
+                    <th>Client</th>
+                    <th>Nb articles</th>
+                    <th>Montant total (Ar)</th>
                     <th>Date</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for v in ventes %}
                 <tr>
                     <td>{{ v.id }}</td>
-                    <td><strong>{{ v.medicament_nom }}</strong></td>
-                    <td>{{ v.quantite }}</td>
-                    <td>{{ "{:,.0f}".format(v.prix_unitaire) }}</td>
-                    <td><span class="badge badge-success" style="font-size:1em;">{{ "{:,.0f}".format(v.total) }} Ar</span></td>
-                    <td>{{ v.date }}</td>
+                    <td style="font-weight:500;">{{ v.client or '—' }}</td>
+                    <td>{{ v.nb_lignes }}</td>
+                    <td>
+                        <strong style="color:var(--green);">
+                            {{ "{:,.0f}".format(v.montant_total) }} Ar
+                        </strong>
+                    </td>
+                    <td style="color:var(--muted); font-size:0.82rem;">{{ v.date }}</td>
+                    <td>
+                        <a href="/vente/recu/{{ v.id }}" class="btn btn-sm btn-outline-primary" target="_blank" title="Imprimer le reçu">
+                            <i class="fas fa-print"></i> Reçu
+                        </a>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -43,7 +56,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         $('#ventesTable').DataTable({
             language: { url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json" },
-            order: [[5, 'desc']],
+            order: [[0, 'desc']],
             pageLength: 15,
         });
     });

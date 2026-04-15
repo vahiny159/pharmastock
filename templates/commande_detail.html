@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-file-invoice" style="color:var(--indigo);"></i> Commande #{{ commande.id }}</h1>
+        <p>Détails de la commande fournisseur</p>
+    </div>
+    <div>
+        {% if session.get('role') == 'admin' %}
+        <a href="/commande/modifier/{{ commande.id }}" class="btn btn-warning mr-2">
+            <i class="fas fa-edit"></i> Modifier
+        </a>
+        {% endif %}
+        <a href="/commandes" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Infos commande -->
+    <div class="col-md-4 mb-3">
+        <div class="card-ps">
+            <div class="card-head">
+                <i class="fas fa-info-circle" style="color:var(--indigo);"></i> Informations
+            </div>
+            <div class="card-bod">
+                <table class="table table-sm table-borderless mb-0">
+                    <tr>
+                        <th style="color:var(--muted); font-weight:600; width:45%;">Fournisseur :</th>
+                        <td><strong style="color:var(--indigo);">{{ commande.fournisseur_nom }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th style="color:var(--muted); font-weight:600;">Date commande :</th>
+                        <td style="font-size:0.875rem;">{{ commande.date_commande }}</td>
+                    </tr>
+                    <tr>
+                        <th style="color:var(--muted); font-weight:600;">Date livraison :</th>
+                        <td style="font-size:0.875rem;">{{ commande.date_livraison or '—' }}</td>
+                    </tr>
+                    <tr>
+                        <th style="color:var(--muted); font-weight:600;">Statut :</th>
+                        <td>
+                            {% if commande.statut == 'Créée' %}
+                                <span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">{{ commande.statut }}</span>
+                            {% elif commande.statut == 'Validée' %}
+                                <span class="badge badge-primary">{{ commande.statut }}</span>
+                            {% elif commande.statut == 'Envoyée' %}
+                                <span class="badge badge-info">{{ commande.statut }}</span>
+                            {% elif commande.statut == 'EnLivraison' %}
+                                <span class="badge badge-warning">{{ commande.statut }}</span>
+                            {% elif commande.statut == 'Recue' %}
+                                <span class="badge badge-success">{{ commande.statut }}</span>
+                            {% elif commande.statut == 'Clôturée' %}
+                                <span class="badge badge-secondary">{{ commande.statut }}</span>
+                            {% else %}
+                                <span class="badge badge-secondary">{{ commande.statut }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style="color:var(--muted); font-weight:600;">Montant total :</th>
+                        <td><strong style="color:var(--green); font-size:1.1rem;">{{ "{:,.0f}".format(commande.montant_total) }} Ar</strong></td>
+                    </tr>
+                </table>
+
+                <!-- Actions rapides -->
+                <hr style="border-color:var(--border); margin:20px 0;">
+                <h6 style="color:var(--muted); font-weight:700; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.5px; margin-bottom:12px;">Actions</h6>
+
+                {% if commande.statut == 'Créée' and session.get('role') == 'admin' %}
+                <form action="/commande/valider/{{ commande.id }}" method="POST" class="mb-2">
+                    <button class="btn btn-outline-primary btn-block">
+                        <i class="fas fa-check"></i> Valider la commande
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if commande.statut in ['EnLivraison', 'Envoyée'] %}
+                <form action="/commande/receptionner/{{ commande.id }}" method="POST" class="mb-2"
+                      onsubmit="return confirm('Confirmer la réception ?');">
+                    <button class="btn btn-success btn-block">
+                        <i class="fas fa-truck-loading"></i> Réceptionner la livraison
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if commande.statut == 'Créée' and session.get('role') == 'admin' %}
+                <form action="/commande/annuler/{{ commande.id }}" method="POST"
+                      onsubmit="return confirm('Annuler cette commande ?');">
+                    <button class="btn btn-outline-danger btn-block">
+                        <i class="fas fa-times"></i> Annuler
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Lignes commande -->
+    <div class="col-md-8 mb-3">
+        <div class="card-ps">
+            <div class="card-head">
+                <i class="fas fa-list" style="color:var(--indigo);"></i> Produits commandés
+            </div>
+            <div class="card-bod table-responsive">
+                <table class="table table-hover mb-0 text-center">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Médicament</th>
+                            <th>Quantité commandée</th>
+                            <th>Prix unitaire</th>
+                            <th>Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in lignes %}
+                        <tr>
+                            <td class="text-left" style="font-weight:500;">{{ l.medicament_nom }}</td>
+                            <td>{{ l.quantite_commandee }}</td>
+                            <td>{{ "{:,.0f}".format(l.prix_unitaire) }} Ar</td>
+                            <td><strong style="color:var(--green);">{{ "{:,.0f}".format(l.montant) }} Ar</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot style="background:var(--bg);">
+                        <tr>
+                            <td colspan="3" class="text-right font-weight-bold" style="padding:15px; color:var(--text);">Total :</td>
+                            <td style="padding:15px;"><strong style="color:var(--indigo); font-size:1.15rem;">{{ "{:,.0f}".format(commande.montant_total) }} Ar</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

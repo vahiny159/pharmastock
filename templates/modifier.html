@@ -1,131 +1,98 @@
 {% extends "layout.html" %}
-
 {% block content %}
 
-<div class="container">
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-edit" style="color:var(--amber);"></i> Modifier un médicament</h1>
+        <p>Mettez à jour les informations du médicament</p>
+    </div>
+    <a href="/produits" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
 
-    <div class="card shadow-lg" style="border-radius: 15px;">
-        <div class="card-header bg-warning" style="border-radius: 15px 15px 0 0;">
-            <h3 class="card-title text-white">
-                <i class="fas fa-edit"></i> Modifier un médicament
-            </h3>
+<div class="card-ps">
+    <div class="card-head">
+        <i class="fas fa-capsules" style="color:var(--amber);"></i> Édition de : {{ medicament.nom }}
+    </div>
+    <form action="/modifier/{{ medicament.id }}" method="POST">
+        <div class="card-bod">
+            <div class="alert alert-info mb-4" style="background:#eff6ff; color:var(--blue); border:1px solid #bfdbfe;">
+                <i class="fas fa-info-circle mr-2"></i> Modification de l'article ID <strong>#{{ medicament.id }}</strong>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label>Nom du médicament *</label>
+                    <input type="text" name="nom" class="form-control" value="{{ medicament.nom }}" required>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label>Catégorie *</label>
+                    <select name="categorie" class="form-control" required>
+                        {% for c in categories %}
+                        <option value="{{ c }}" {% if c == medicament.categorie %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="2">{{ medicament.description or '' }}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label>Dosage</label>
+                    <input type="text" name="dosage" class="form-control" value="{{ medicament.dosage }}">
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label>Forme</label>
+                    <input type="text" name="forme" class="form-control" value="{{ medicament.forme }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 form-group mb-3">
+                    <label>Quantité en stock *</label>
+                    <input type="number" name="quantite" class="form-control" min="0" value="{{ medicament.quantite }}" required>
+                </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label>Seuil d'alerte *</label>
+                    <input type="number" name="seuil" class="form-control" min="1" value="{{ medicament.seuil }}" required>
+                </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label>Prix unitaire (Ar)</label>
+                    <input type="number" name="prix" class="form-control" min="0" step="0.01" value="{{ medicament.prix }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label>Date d'expiration</label>
+                    <input type="date" name="expiration" class="form-control" value="{{ medicament.date_expiration }}">
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label>Fournisseur</label>
+                    <select name="fournisseur_id" class="form-control">
+                        <option value="">-- Aucun fournisseur --</option>
+                        {% for f in fournisseurs %}
+                        <option value="{{ f.id }}" {% if f.id == medicament.fournisseur_id %}selected{% endif %}>{{ f.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
         </div>
 
-        <form action="/modifier/{{ medicament.id }}" method="POST" class="p-3">
-            <div class="card-body">
-
-                <div class="alert alert-info p-3 shadow-sm mb-4">
-                    <strong><i class="fas fa-info-circle"></i> Modification de :</strong>
-                    <strong>{{ medicament.nom }}</strong>
-                </div>
-
-                <div class="row">
-                    <!-- Nom -->
-                    <div class="col-md-6 form-group mb-3">
-                        <label><i class="fas fa-capsules text-warning"></i> Nom du médicament</label>
-                        <div class="input-group">
-                            <input type="text" name="nom" class="form-control" value="{{ medicament.nom }}" required>
-                            <span class="input-group-text bg-warning text-white"><i class="fas fa-tag"></i></span>
-                        </div>
-                    </div>
-
-                    <!-- Catégorie -->
-                    <div class="col-md-6 form-group mb-3">
-                        <label><i class="fas fa-folder text-warning"></i> Catégorie</label>
-                        <select name="categorie" class="form-control" required>
-                            {% for c in categories %}
-                            <option value="{{ c }}" {% if c == medicament.categorie %}selected{% endif %}>{{ c }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <!-- Dosage -->
-                    <div class="col-md-6 form-group mb-3">
-                        <label><i class="fas fa-flask text-warning"></i> Dosage</label>
-                        <div class="input-group">
-                            <input type="text" name="dosage" class="form-control" value="{{ medicament.dosage }}">
-                            <span class="input-group-text bg-warning text-white"><i class="fas fa-vial"></i></span>
-                        </div>
-                    </div>
-
-                    <!-- Forme -->
-                    <div class="col-md-6 form-group mb-3">
-                        <label><i class="fas fa-tablets text-warning"></i> Forme</label>
-                        <div class="input-group">
-                            <input type="text" name="forme" class="form-control" value="{{ medicament.forme }}">
-                            <span class="input-group-text bg-warning text-white"><i class="fas fa-pills"></i></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <!-- Quantité -->
-                    <div class="col-md-4 form-group mb-3">
-                        <label><i class="fas fa-box-open text-warning"></i> Quantité en stock</label>
-                        <div class="input-group">
-                            <input type="number" name="quantite" class="form-control" min="0" value="{{ medicament.quantite }}" required>
-                            <span class="input-group-text bg-warning text-white"><i class="fas fa-box"></i></span>
-                        </div>
-                    </div>
-
-                    <!-- Seuil -->
-                    <div class="col-md-4 form-group mb-3">
-                        <label><i class="fas fa-bell text-warning"></i> Seuil d'alerte</label>
-                        <div class="input-group">
-                            <input type="number" name="seuil" class="form-control" min="1" value="{{ medicament.seuil }}" required>
-                            <span class="input-group-text bg-warning text-white"><i class="fas fa-exclamation-triangle"></i></span>
-                        </div>
-                    </div>
-
-                    <!-- Prix -->
-                    <div class="col-md-4 form-group mb-3">
-                        <label><i class="fas fa-money-bill-wave text-warning"></i> Prix unitaire (Ar)</label>
-                        <div class="input-group">
-                            <input type="number" name="prix" class="form-control" min="0" step="0.01" value="{{ medicament.prix }}">
-                            <span class="input-group-text bg-warning text-white">Ar</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <!-- Expiration -->
-                    <div class="col-md-6 form-group mb-3">
-                        <label><i class="fas fa-calendar-alt text-warning"></i> Date d'expiration</label>
-                        <div class="input-group">
-                            <input type="date" name="expiration" class="form-control" value="{{ medicament.date_expiration }}">
-                            <span class="input-group-text bg-warning text-white"><i class="fas fa-clock"></i></span>
-                        </div>
-                    </div>
-
-                    <!-- Fournisseur -->
-                    <div class="col-md-6 form-group mb-3">
-                        <label><i class="fas fa-truck text-warning"></i> Fournisseur</label>
-                        <select name="fournisseur_id" class="form-control">
-                            <option value="">-- Aucun fournisseur --</option>
-                            {% for f in fournisseurs %}
-                            <option value="{{ f.id }}" {% if f.id == medicament.fournisseur_id %}selected{% endif %}>{{ f.nom }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Footer -->
-            <div class="card-footer d-flex justify-content-between" style="border-radius: 0 0 15px 15px;">
-                <a href="/produits" class="btn btn-secondary px-4" style="border-radius: 25px;">
-                    <i class="fas fa-arrow-left"></i> Retour
-                </a>
-                <button type="submit" class="btn btn-warning px-4 text-white" style="border-radius: 25px; transition: 0.3s;">
-                    <i class="fas fa-save"></i> Enregistrer les modifications
-                </button>
-            </div>
-
-        </form>
-    </div>
-
+        <div class="card-foot">
+            <a href="/produits" class="btn btn-outline-secondary">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-warning">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+        </div>
+    </form>
 </div>
 
 {% endblock %}
